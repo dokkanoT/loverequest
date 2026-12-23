@@ -25,6 +25,7 @@ app → features → (HTTP) → server/routes → server/services → server/rep
 | `src/app` | URLと画面の組み立て | データ取得、計算 |
 | `src/features` | 部品、TanStack Queryのフック | `server` や `db` のimport(型 `AppType` だけ例外) |
 | `src/server/routes` | 入力チェック、ログイン確認、HTTPステータス | 業務ルール、SQL |
+| `src/server/auth.ts` | Better Authの設定、登録の制限。`routes` と `middleware` から使い、`db` に直接つなぐ | ほかの業務ルール |
 | `src/server/services` | 業務ルール、トランザクションの範囲 | HonoのContextに触る |
 | `src/server/repositories` | SQL | 判断 |
 | `src/offline` | 未送信の記録の保存と送信。`features` から使う | 画面の部品 |
@@ -59,7 +60,7 @@ app → features → (HTTP) → server/routes → server/services → server/rep
 ```
 pnpm dev            開発サーバー(先に docker compose up -d db)
 pnpm check          Biome + 型 + 依存の向き
-pnpm test           Vitest
+pnpm test           Vitest(先に docker compose up -d db)
 pnpm test:e2e       Playwright
 pnpm db:generate    マイグレーションを作る
 pnpm db:migrate     マイグレーションを当てる

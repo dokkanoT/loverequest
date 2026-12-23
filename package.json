@@ -28,6 +28,7 @@
     "@hono/vercel": "1.0.1",
     "@primer/primitives": "11.10.1",
     "@primer/react": "38.50.0",
+    "better-auth": "1.7.31",
     "drizzle-orm": "1.0.0-rc.6",
     "hono": "4.13.27",
     "next": "16.5.3",

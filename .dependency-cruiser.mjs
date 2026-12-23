@@ -2,6 +2,7 @@
 
 const testFiles = '[.]test[.]tsx?$'
 const appTypeFile = '^src/server/app[.]ts$'
+const authFile = '^src/server/auth[.]ts$'
 const environmentFile = '^src/environment[.]ts$'
 
 // 層ごとに「importしてよい場所」だけを並べ、書いていない場所は全部止める。
@@ -38,11 +39,16 @@ export default {
     allowOnly('offline', ['^src/shared/', '^src/domain/', appTypeFile]),
     allowOnly('shared', ['^src/domain/', appTypeFile]),
     allowOnly('server/routes', [
+      authFile,
       '^src/server/middleware/',
       '^src/server/services/',
       '^src/domain/',
     ]),
-    allowOnly('server/middleware', ['^src/server/services/', '^src/domain/']),
+    allowOnly('server/middleware', [
+      authFile,
+      '^src/server/services/',
+      '^src/domain/',
+    ]),
     allowOnly('server/services', ['^src/server/repositories/', '^src/domain/']),
     allowOnly('server/repositories', ['^src/db/', '^src/domain/']),
     allowOnly('db', ['^src/domain/', environmentFile]),
@@ -56,6 +62,13 @@ export default {
         path: '^src/',
         pathNot: ['^src/server/routes/', '^src/server/middleware/'],
       },
+    },
+    {
+      name: 'server-auth-only-connects-database',
+      comment: 'src/server/auth.ts はBetter AuthをDBにつなぐだけ',
+      severity: 'error',
+      from: { path: authFile },
+      to: { path: '^src/', pathNot: ['^src/db/', environmentFile] },
     },
     {
       name: 'server-app-is-type-only',
