@@ -11,7 +11,9 @@ pnpmとDockerを使う。Node.jsは、決めた版を `pnpm install` がこの�
 
 ```bash
 pnpm install
+cp .env.example .env
 docker compose up -d db
+pnpm db:migrate
 pnpm dev
 ```
 
