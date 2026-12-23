@@ -9,6 +9,23 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    services:
+      db:
+        image: postgres:18.7
+        env:
+          POSTGRES_USER: loverequest
+          POSTGRES_PASSWORD: loverequest
+          POSTGRES_DB: loverequest
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U loverequest"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      # このジョブの中だけで使う、空のDB。
+      DATABASE_URL: postgresql://loverequest:loverequest@127.0.0.1:5432/loverequest
     steps:
       - uses: actions/checkout@v7.0.1
       # pnpmとNode.jsの版は、package.jsonに書いたものが使われる。
@@ -18,3 +35,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
       - run: pnpm test
+      - run: pnpm db:migrate
+      - name: 表の定義だけを直して、マイグレーションを作り忘れていないか
+        run: |
+          pnpm db:generate
+          test -z "$(git status --porcelain src/db/migrations)"
