@@ -20,24 +20,31 @@
     "start": "next start",
     "check": "biome check . && tsc --noEmit && depcruise src",
     "format": "biome check --write .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node --env-file-if-exists=.env src/db/migrate.ts"
   },
   "dependencies": {
     "@hono/vercel": "1.0.1",
     "@primer/primitives": "11.10.1",
     "@primer/react": "38.50.0",
+    "drizzle-orm": "1.0.0-rc.6",
     "hono": "4.13.27",
     "next": "16.5.3",
+    "pg": "8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "react-is": "19.3.1"
+    "react-is": "19.3.1",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
     "@types/node": "26.6.12",
+    "@types/pg": "8.23.1",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "dependency-cruiser": "18.9.1",
+    "drizzle-kit": "1.0.0-rc.6",
     "typescript": "7.1.2",
     "vite": "8.4.5",
     "vitest": "5.1.2"
