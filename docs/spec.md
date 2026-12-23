@@ -82,13 +82,16 @@ src/
   domain/                   dvss.ts, denylist.ts, contribution.ts
   server/
     app.ts                  ルートをつなぎ、AppTypeをexport
+    auth.ts                 Better Authの設定、登録の制限
     middleware/             requireOwner, requireJobSecret
     routes/  services/  repositories/
   db/
     schema/  migrations/  migrate.ts  seed.ts
   offline/                  outbox.ts, sync.ts, service-worker.ts
   shared/                   api-client.ts など
+  testing/                  テストだけで使うもの
   environment.ts            環境変数を確かめて読む
+  instrumentation.ts        起動時に環境変数を確かめる
 ```
 
 ```ts

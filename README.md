@@ -17,4 +17,6 @@ pnpm db:migrate
 pnpm dev
 ```
 
-http://localhost:3000 を開く。
+`.env` の `BETTER_AUTH_SECRET` は空なので、`openssl rand -base64 32` で作った値を入れる。
+
+http://localhost:3000 を開く。テストは `pnpm test`。開発用とは別のDBを使うので、開発用のデータは消えない。
