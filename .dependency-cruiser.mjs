@@ -2,6 +2,7 @@
 
 const testFiles = '[.]test[.]tsx?$'
 const appTypeFile = '^src/server/app[.]ts$'
+const environmentFile = '^src/environment[.]ts$'
 
 // 層ごとに「importしてよい場所」だけを並べ、書いていない場所は全部止める。
 // 止める場所を並べる形だと、新しい層を足したときに漏れるため。
@@ -44,7 +45,7 @@ export default {
     allowOnly('server/middleware', ['^src/server/services/', '^src/domain/']),
     allowOnly('server/services', ['^src/server/repositories/', '^src/domain/']),
     allowOnly('server/repositories', ['^src/db/', '^src/domain/']),
-    allowOnly('db', ['^src/domain/']),
+    allowOnly('db', ['^src/domain/', environmentFile]),
     allowOnly('domain', []),
     {
       name: 'server-app-only-connects-routes',
