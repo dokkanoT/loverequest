@@ -88,6 +88,7 @@ src/
     schema/  migrations/  migrate.ts  seed.ts
   offline/                  outbox.ts, sync.ts, service-worker.ts
   shared/                   api-client.ts など
+  environment.ts            環境変数を確かめて読む
 ```
 
 ```ts
