@@ -43,6 +43,7 @@ app → features → (HTTP) → server/routes → server/services → server/rep
 - コメントには「なぜ」だけを書く。
 - 1ファイルに1つの主役。barrel file(まとめてre-exportするindex.ts)は作らない。
 - 見た目は `@primer/react` を先に探す。なければCSS Modules + Primerの変数(`var(--fgColor-default)` など)。色やpxを直書きしない。
+- 画面を作る前に [docs/screens/README.md](docs/screens/README.md) を読み、作る画面の画像だけを開く。
 - 画面はスマホ幅から書き、1012px以上の並びをメディアクエリで足す。端末の種類で部品やページを分けない。
 
 ## 間違えやすいところ
