@@ -43,8 +43,9 @@
 | 役割 | 採用 | 確認した版(2026-12-23) |
 | --- | --- | --- |
 | 実行環境 | Node.js 26 LTS / pnpm | 26.15.1 / 12.30.1 |
+| 言語 | TypeScript | 7.1.2 |
 | 画面 | Next.js(App Router)+ React 19 | 16.5.3 |
-| API | Hono + `@hono/vercel` | 5.0.5 / 1.0.1 |
+| API | Hono + `@hono/vercel` | 4.13.27 / 1.0.1 |
 | 入力チェック | Zod + `@hono/zod-validator` | 4.6.7 / 0.9.2 |
 | データ取得 | TanStack Query + Hono RPC | 5.108.9 |
 | 見た目 | `@primer/react`, `@primer/primitives`, `@primer/octicons-react` + CSS Modules | 38.50.0 / 11.10.1 / 19.44.0 |
@@ -61,7 +62,7 @@
 
 ### 選んだ理由と捨てた案
 
-- **Hono:** 触ってみたいから。Next.jsの中に載せるので公開先は1つのまま。`src/server` は画面のコードを知らないので、あとで独立させられる。
+- **Hono:** 触ってみたいから。5系は2026年12月に出たばかりで記事や例が少ないので、4系を使う。Next.jsの中に載せるので公開先は1つのまま。`src/server` は画面のコードを知らないので、あとで独立させられる。
 - **Zod(Valibotではなく):** Better AuthもDrizzleもZodに対応していて、書き方が1つにそろう。
 - **Primer(Tailwind + shadcn/uiではなく):** GitHub風にするなら本物の部品が早い。見た目のルールも1つになる。
 - **`pg`(Neon専用ドライバではなく):** NeonでもDockerでも同じコードで動く。

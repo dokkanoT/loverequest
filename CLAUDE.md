@@ -48,7 +48,7 @@ app → features → (HTTP) → server/routes → server/services → server/rep
 
 ## 間違えやすいところ
 
-- **Honoは5系。** 4系の書き方をしない。Next.jsとつなぐのは `hono/vercel` ではなく `@hono/vercel`。迷ったら https://hono.dev/docs/guides/migrating-to-v5
+- **Honoは4系。** 5系の書き方をしない。Next.jsとつなぐのは `hono/vercel`(非推奨)ではなく `@hono/vercel`。
 - HonoのRPCは、ルートを `.get().post()` とつなげて書かないと型が画面に届かない。`app.route()` もつなげる。
 - Drizzleは1.0のRCをバージョン固定で使う。リレーションはv2の書き方。
 - 日付だけの値(`held_on`)は `YYYY-MM-DD` の文字列で扱う。`new Date('2027-01-05')` はUTCになり、1日ずれる。
