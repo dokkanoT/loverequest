@@ -184,10 +184,11 @@ outingsと1対1。行がなければ「review required」。
 
 ## 6. API
 
-すべて `/api` の下。`/api/auth/*` はBetter Auth、`/api/jobs/*` は合言葉、それ以外はログイン必須。
+すべて `/api` の下。`/api/auth/*` はBetter Auth、`/api/jobs/*` は合言葉、`/api/health` は誰でも呼べる。それ以外はログイン必須。
 
 | メソッドとパス | 内容 |
 | --- | --- |
+| GET /health | アプリが動いているかの確認。ログイン不要なので、動いているかどうか以外は返さない |
 | GET /overview | ホームに必要なものをまとめて返す |
 | GET, POST /outings | 一覧(`q` で検索)、作成 |
 | GET, PATCH /outings/:number | 詳細、編集 |
