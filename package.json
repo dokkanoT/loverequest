@@ -18,6 +18,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "check": "biome check . && tsc --noEmit && depcruise src",
+    "format": "biome check --write .",
     "test": "vitest run"
   },
   "dependencies": {
@@ -31,9 +33,11 @@
     "react-is": "19.3.1"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.11",
     "@types/node": "26.6.12",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
+    "dependency-cruiser": "18.9.1",
     "typescript": "7.1.2",
     "vite": "8.4.5",
     "vitest": "5.1.2"
