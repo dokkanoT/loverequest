@@ -43,6 +43,7 @@
 | 役割 | 採用 | 確認した版(2026-12-23) |
 | --- | --- | --- |
 | 実行環境 | Node.js 26 LTS / pnpm | 26.15.1 / 12.30.1 |
+| 言語 | TypeScript | 7.1.2 |
 | 画面 | Next.js(App Router)+ React 19 | 16.5.3 |
 | API | Hono + `@hono/vercel` | 5.0.5 / 1.0.1 |
 | 入力チェック | Zod + `@hono/zod-validator` | 4.6.7 / 0.9.2 |
