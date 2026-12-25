@@ -1,0 +1,28 @@
+name: Migrate
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# 続けてマージしても、同じDBに同時に当てない。
+concurrency: migrate
+
+jobs:
+  # Vercelは、この名前のジョブが成功するまで公開を待つ。名前を変えるときは、Vercelの設定も直す。
+  migrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    steps:
+      - uses: actions/checkout@v7.0.1
+      # pnpmとNode.jsの版は、package.jsonに書いたものが使われる。
+      - uses: pnpm/action-setup@v6.1.1
+        with:
+          cache: true
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm db:migrate
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
