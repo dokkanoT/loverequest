@@ -12,12 +12,13 @@ export function OutingList() {
   const { data: outings, isError, refetch } = useOutings()
   const [status, setStatus] = useState<'draft' | 'merged'>('draft')
 
-  if (isError) {
-    return <LoadErrorBanner onRetry={() => refetch()} />
-  }
-
+  // 読み直しに失敗しても、前に読み込めたものは出したままにする。
   if (!outings) {
-    return <Spinner srText="読み込み中" />
+    return isError ? (
+      <LoadErrorBanner onRetry={() => refetch()} />
+    ) : (
+      <Spinner srText="読み込み中" />
+    )
   }
 
   const openOutings = outings.filter((outing) => outing.status === 'draft')

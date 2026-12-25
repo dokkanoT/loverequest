@@ -16,12 +16,13 @@ export function OutingSearchResults({
 }: OutingSearchResultsProps) {
   const { data: outings, isError, refetch } = useSearchOutings(search)
 
-  if (isError) {
-    return <LoadErrorBanner onRetry={() => refetch()} />
-  }
-
+  // 読み直しに失敗しても、前に読み込めたものは出したままにする。
   if (!outings) {
-    return <Spinner srText="検索中" />
+    return isError ? (
+      <LoadErrorBanner onRetry={() => refetch()} />
+    ) : (
+      <Spinner srText="検索中" />
+    )
   }
 
   return (
