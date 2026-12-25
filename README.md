@@ -72,7 +72,7 @@ flowchart LR
 ## いまの状態
 
 - [x] 土台（Next.js + Hono + Primer、CI、Vercel への公開）
-- [ ] DB と認証（残りは、本番の DB への反映）
+- [x] DB と認証
 - [ ] デートの一覧、作成、詳細、Merge
 - [ ] 記録（DVSS、1 行メモ）
 - [ ] README・Issues・Checks
