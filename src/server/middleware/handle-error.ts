@@ -1,7 +1,21 @@
 import type { ErrorHandler } from 'hono'
+import { HTTPException } from 'hono/http-exception'
 import { readErrorCode } from '@/domain/read-error-code'
 
 export const handleError: ErrorHandler = (error, c) => {
+  // 壊れたJSONなど、送る側の間違い。アプリの不具合ではないので、ログに残さない。
+  if (error instanceof HTTPException) {
+    return c.json(
+      {
+        error: {
+          code: 'invalid_request',
+          message: '送られた内容を読み取れませんでした',
+        },
+      },
+      error.status,
+    )
+  }
+
   console.error(describeUnexpectedError(error))
 
   return c.json(

@@ -188,6 +188,9 @@ importers:
       '@hono/vercel':
         specifier: 1.0.1
         version: 1.0.1(hono@4.13.27)
+      '@hono/zod-validator':
+        specifier: 0.9.2
+        version: 0.9.2(hono@4.13.27)(zod@4.6.7)
       '@primer/octicons-react':
         specifier: 19.44.0
         version: 19.44.0(react@19.3.1)
@@ -430,6 +433,12 @@ packages:
     engines: {node: '>=16.9.0'}
     peerDependencies:
       hono: '>=4.13.9 || ^5.0.0-0'
+
+  '@hono/zod-validator@0.9.2':
+    resolution: {integrity: sha512-ZQYspiuCcxcy3vPEIegrs+8NcSnDzdQYRzJmu/Y8rZJi0DFJX73IYCK8jXp+ulLRZ/R14LwElylyGURaQWGJaw==}
+    peerDependencies:
+      hono: '>=4.11.2'
+      zod: ^3.25.0 || ^4.0.0
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -2173,6 +2182,11 @@ snapshots:
   '@hono/vercel@1.0.1(hono@4.13.27)':
     dependencies:
       hono: 4.13.27
+
+  '@hono/zod-validator@0.9.2(hono@4.13.27)(zod@4.6.7)':
+    dependencies:
+      hono: 4.13.27
+      zod: 4.6.7
 
   '@img/colour@1.1.0':
     optional: true

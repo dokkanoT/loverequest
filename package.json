@@ -28,6 +28,7 @@
   },
   "dependencies": {
     "@hono/vercel": "1.0.1",
+    "@hono/zod-validator": "0.9.2",
     "@primer/octicons-react": "19.44.0",
     "@primer/primitives": "11.10.1",
     "@primer/react": "38.50.0",
