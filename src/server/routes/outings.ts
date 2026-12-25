@@ -1,7 +1,12 @@
 import { Hono } from 'hono'
 import { z } from 'zod'
 import { validateJson } from '@/server/middleware/validate-json'
-import { createOuting, listOutings } from '@/server/services/outing-service'
+import { validateNumber } from '@/server/middleware/validate-number'
+import {
+  createOuting,
+  getOuting,
+  listOutings,
+} from '@/server/services/outing-service'
 import type { OwnerEnv } from '../middleware/require-owner'
 
 const newOutingSchema = z.object({
@@ -14,6 +19,10 @@ const newOutingSchema = z.object({
   budgetYen: z.int32().nonnegative().nullish(),
   isGroup: z.boolean().optional(),
 })
+
+const outingNotFound = {
+  error: { code: 'not_found', message: 'このデートは見つかりませんでした' },
+}
 
 export const outing = new Hono<OwnerEnv>()
   .get('/', async (c) => {
@@ -37,4 +46,10 @@ export const outing = new Hono<OwnerEnv>()
     }
 
     return c.json({ outing }, 201)
+  })
+  .get('/:number', validateNumber, async (c) => {
+    const { number } = c.req.valid('param')
+    const outing = await getOuting(c.get('userId'), number)
+
+    return outing ? c.json({ outing }, 200) : c.json(outingNotFound, 404)
   })

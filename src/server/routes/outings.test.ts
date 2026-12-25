@@ -1,7 +1,9 @@
+import { eq } from 'drizzle-orm'
 import { beforeEach, expect, test } from 'vitest'
 import { getDatabase } from '@/db/client'
 import { insertSampleData } from '@/db/sample-data'
 import { users } from '@/db/schema/auth'
+import { outingStops } from '@/db/schema/outing-stops'
 import { outings } from '@/db/schema/outings'
 import { app } from '@/server/app'
 import { deleteEverything } from '@/testing/delete-everything'
@@ -142,3 +144,51 @@ test.each([
   expect(response.status).toBe(400)
   expect(error.code).toBe('invalid_input')
 })
+
+test('GET /api/outings/:number は、流れを順番どおりに付けて返す', async () => {
+  const Cookie = readCookie(await signUp(OWNER_EMAIL))
+  await insertSampleData(getDatabase(), OWNER_EMAIL)
+
+  const response = await app.request('/api/outings/9', { headers: { Cookie } })
+  const { outing } = await response.json()
+  const savedStops = await getDatabase()
+    .select()
+    .from(outingStops)
+    .where(eq(outingStops.outingId, outing.id))
+    .orderBy(outingStops.position)
+
+  expect(response.status).toBe(200)
+  expect(outing).toMatchObject({ number: 9, status: 'draft' })
+  expect(outing.stops.length).toBeGreaterThan(1)
+  expect(outing.stops.map((stop: { id: string }) => stop.id)).toEqual(
+    savedStops.map((stop) => stop.id),
+  )
+})
+
+test('ほかの人のデートは、番号が合っていても404を返す', async () => {
+  const Cookie = readCookie(await signUp(OWNER_EMAIL))
+  const otherEmail = 'someone@example.com'
+  await getDatabase()
+    .insert(users)
+    .values({ name: 'someone', email: otherEmail })
+  await insertSampleData(getDatabase(), otherEmail)
+
+  const response = await app.request('/api/outings/9', { headers: { Cookie } })
+
+  expect(response.status).toBe(404)
+})
+
+test.each(['999', '0', 'abc', '99999999999'])(
+  'ない番号(%s)は、404を返す',
+  async (number) => {
+    const Cookie = await signUpWithPartner()
+
+    const response = await app.request(`/api/outings/${number}`, {
+      headers: { Cookie },
+    })
+    const { error } = await response.json()
+
+    expect(response.status).toBe(404)
+    expect(error.code).toBe('not_found')
+  },
+)

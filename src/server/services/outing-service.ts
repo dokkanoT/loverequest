@@ -1,6 +1,8 @@
 import {
   findOutingById,
+  findOutingByNumber,
   findOutingsByStatus,
+  findStops,
   insertOuting,
   type NewOuting,
 } from '@/server/repositories/outing-repository'
@@ -18,6 +20,15 @@ export async function listOutings(userId: string) {
     ...outing,
     isReviewRequired: outing.status === 'merged' && recordId === null,
   }))
+}
+
+export async function getOuting(userId: string, number: number) {
+  const outing = await findOutingByNumber(userId, number)
+  if (!outing) {
+    return null
+  }
+
+  return { ...outing, stops: await findStops(userId, outing.id) }
 }
 
 // 相手の呼び名がまだ登録されていなければ、何もせずnullを返す。
