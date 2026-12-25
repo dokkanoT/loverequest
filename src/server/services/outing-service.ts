@@ -1,8 +1,9 @@
+import { parseOutingSearch } from '@/domain/parse-outing-search'
 import {
   deleteStops,
   findOutingById,
   findOutingByNumber,
-  findOutingsByStatus,
+  findOutings,
   findStops,
   insertOuting,
   insertStops,
@@ -18,9 +19,17 @@ import {
 } from '@/server/repositories/partner-repository'
 import { runInTransaction } from '@/server/repositories/run-in-transaction'
 
-// 中止したデートは出さない。
-export async function listOutings(userId: string) {
-  const outings = await findOutingsByStatus(userId, ['draft', 'merged'])
+export function listOutings(userId: string) {
+  return searchOutings(userId, '')
+}
+
+export async function searchOutings(userId: string, search: string) {
+  const { statuses, words } = parseOutingSearch(search)
+  const outings = await findOutings(userId, {
+    // 中止したデートは、is:closed と書いたときだけ出す。
+    statuses: statuses.length > 0 ? statuses : ['draft', 'merged'],
+    words,
+  })
 
   return outings.map(({ recordId, ...outing }) => ({
     ...outing,

@@ -8,6 +8,7 @@ import {
   getOuting,
   listOutings,
   replaceStops,
+  searchOutings,
 } from '@/server/services/outing-service'
 import type { OwnerEnv } from '../middleware/require-owner'
 
@@ -40,6 +41,8 @@ const stopsSchema = z.object({
   ),
 })
 
+const searchSchema = z.object({ search: z.string().max(200) })
+
 const outingNotFound = {
   error: { code: 'not_found', message: 'このデートは見つかりませんでした' },
 }
@@ -66,6 +69,13 @@ export const outing = new Hono<OwnerEnv>()
     }
 
     return c.json({ outing }, 201)
+  })
+  // 言葉には相手の情報が入ることがある。URLはサーバーの記録に残るので、本文で受け取る。
+  .post('/search', validateJson(searchSchema), async (c) => {
+    const { search } = c.req.valid('json')
+    const outings = await searchOutings(c.get('userId'), search)
+
+    return c.json({ outings }, 200)
   })
   .get('/:number', validateNumber, async (c) => {
     const { number } = c.req.valid('param')
