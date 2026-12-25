@@ -1,9 +1,40 @@
 import { Hono } from 'hono'
-import { listOutings } from '@/server/services/outing-service'
+import { z } from 'zod'
+import { validateJson } from '@/server/middleware/validate-json'
+import { createOuting, listOutings } from '@/server/services/outing-service'
 import type { OwnerEnv } from '../middleware/require-owner'
 
-export const outing = new Hono<OwnerEnv>().get('/', async (c) => {
-  const outings = await listOutings(c.get('userId'))
-
-  return c.json({ outings }, 200)
+const newOutingSchema = z.object({
+  id: z.uuid(),
+  title: z.string().trim().min(1),
+  description: z.string().nullish(),
+  heldOn: z.iso.date().nullish(),
+  area: z.string().nullish(),
+  meeting: z.string().nullish(),
+  budgetYen: z.int32().nonnegative().nullish(),
+  isGroup: z.boolean().optional(),
 })
+
+export const outing = new Hono<OwnerEnv>()
+  .get('/', async (c) => {
+    const outings = await listOutings(c.get('userId'))
+
+    return c.json({ outings }, 200)
+  })
+  .post('/', validateJson(newOutingSchema), async (c) => {
+    const outing = await createOuting(c.get('userId'), c.req.valid('json'))
+
+    if (!outing) {
+      return c.json(
+        {
+          error: {
+            code: 'partner_required',
+            message: '先に、相手の呼び名を登録してください',
+          },
+        },
+        409,
+      )
+    }
+
+    return c.json({ outing }, 201)
+  })

@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm'
 import { Hono } from 'hono'
+import { HTTPException } from 'hono/http-exception'
 import { afterEach, expect, test, vi } from 'vitest'
 import { getDatabase } from '@/db/client'
 import { handleError } from '@/server/middleware/handle-error'
@@ -24,4 +25,18 @@ test('DBのエラーは、中身をログにも画面にも出さず、番号と
   expect(logged).toContain('22P02')
   expect(logged).toContain('handle-error.test.ts')
   expect(logged).not.toContain('himitsu')
+})
+
+test('送る側の間違いは、500にせず、ログにも残さない', async () => {
+  const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+  const app = new Hono().get('/', () => {
+    throw new HTTPException(400, { message: 'himitsu' })
+  })
+  app.onError(handleError)
+
+  const response = await app.request('/')
+
+  expect(response.status).toBe(400)
+  expect(await response.text()).not.toContain('himitsu')
+  expect(log).not.toHaveBeenCalled()
 })

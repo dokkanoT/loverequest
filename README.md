@@ -7,7 +7,7 @@
 - 使う人：1 人だけ。相手には見せません
 - 使う場面：デート中と帰り道はスマホ、計画と振り返りは PC
 
-いまは作っている途中で、動くのは登録とログインまでです（[いまの状態](#いまの状態)）。
+いまは作っている途中で、動くのは登録とログイン、デートの一覧を見るところまでです（[いまの状態](#いまの状態)）。
 
 ### なくしたい手間
 
@@ -89,21 +89,24 @@ flowchart LR
 
 | 用途 | 使用技術 |
 | --- | --- |
-| フレームワーク | Next.js 16（App Router）、React 19 |
 | 言語 | TypeScript 7 |
+| 実行環境 | Node.js 26 |
+| 画面 | Next.js 16（App Router）、React 19 |
+| 見た目 | Primer（`@primer/react`、`@primer/octicons-react`）、CSS Modules |
 | API | Hono 4 |
-| 見た目 | Primer（`@primer/react`）、CSS Modules |
+| データ取得 | TanStack Query 5、Hono RPC（API の型を、そのまま画面で使う） |
+| 入力チェック | Zod 4 |
 | 認証 | Better Auth（メール + パスワード） |
-| DB | PostgreSQL 18、Drizzle ORM |
-| 入力チェック | Zod |
+| DB | PostgreSQL 18、Drizzle ORM 1.0（RC） |
 | テスト | Vitest、Playwright |
 | 整形・lint | Biome |
 | 依存の向き | dependency-cruiser |
 | パッケージ管理 | pnpm |
+| 手元の DB | Docker Compose |
 | CI | GitHub Actions |
-| ホスティング | Vercel、Neon |
+| ホスティング | Vercel（アプリ）、Neon（DB） |
 
-採用した理由と、捨てた案は [docs/spec.md](docs/spec.md) の 3 章にあります。
+いま使っているものだけを載せています。これから入れるもの、採用した理由と、捨てた案は [docs/spec.md](docs/spec.md) の 3 章にあります。
 
 ## 動かし方
 
@@ -170,11 +173,16 @@ src/
     api/             Hono につなぐだけ
   features/
     login/           ログイン画面の部品
+    navigation/      ヘッダーとメニュー
+    outings/         デートの画面の部品
+  domain/            純粋な計算（日にちの表示など）
   server/
     app.ts           ルートをつなぐ
     auth.ts          Better Auth の設定、登録の制限
-    middleware/      ログインの確認
+    middleware/      ログインと入力の確認、エラーの返し方
     routes/          API の入口
+    services/        業務ルール
+    repositories/    SQL
   db/
     schema/          表の定義
     migrations/      マイグレーション（自動で作られる）
@@ -182,6 +190,7 @@ src/
   shared/            画面をまたいで使うもの
   testing/           テストだけで使うもの
   environment.ts     環境変数を確かめて読む
+  instrumentation.ts 起動時に環境変数を確かめる
   proxy.ts           ログインしていない人の案内
 e2e/                 Playwright のテスト
 docs/                仕様、開発の進め方、画面の見本

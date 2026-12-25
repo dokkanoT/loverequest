@@ -2,9 +2,11 @@ import { beforeEach, expect, test } from 'vitest'
 import { getDatabase } from '@/db/client'
 import { insertSampleData } from '@/db/sample-data'
 import { users } from '@/db/schema/auth'
+import { outings } from '@/db/schema/outings'
 import { app } from '@/server/app'
 import { deleteEverything } from '@/testing/delete-everything'
 import { readCookie, signUp } from '@/testing/owner'
+import { postJson } from '@/testing/post-json'
 import { testVariables } from '@/testing/variables'
 
 const { OWNER_EMAIL } = testVariables
@@ -35,4 +37,108 @@ test('GET /api/outings は、ほかの人のデートを返さない', async () 
 
   expect(response.status).toBe(200)
   expect(await response.json()).toEqual({ outings: [] })
+})
+
+async function signUpWithPartner() {
+  const Cookie = readCookie(await signUp(OWNER_EMAIL))
+  await postJson(
+    '/api/partners',
+    { id: crypto.randomUUID(), nickname: 'とも' },
+    Cookie,
+  )
+
+  return Cookie
+}
+
+test('POST /api/outings は、タイトルだけでも作れて、#1から番号を付ける', async () => {
+  const Cookie = await signUpWithPartner()
+  const id = crypto.randomUUID()
+
+  const response = await postJson(
+    '/api/outings',
+    { id, title: '陶芸体験' },
+    Cookie,
+  )
+
+  expect(response.status).toBe(201)
+  expect(await response.json()).toEqual({ outing: { id, number: 1 } })
+})
+
+test('POST /api/outings は、送った内容をそのまま保存する', async () => {
+  const Cookie = await signUpWithPartner()
+  const newOuting = {
+    id: crypto.randomUUID(),
+    title: '海沿いの町を散歩',
+    description: 'のんびり歩く',
+    heldOn: '2027-01-05',
+    area: '海沿いの町',
+    meeting: '13:00 駅の改札',
+    budgetYen: 7000,
+    isGroup: true,
+  }
+
+  await postJson('/api/outings', newOuting, Cookie)
+
+  const [savedOuting] = await getDatabase().select().from(outings)
+  expect(savedOuting).toMatchObject({ ...newOuting, status: 'draft' })
+})
+
+test('同じidを同時に送っても、1件しか作らず、どちらも成功を返す', async () => {
+  const Cookie = await signUpWithPartner()
+  const newOuting = { id: crypto.randomUUID(), title: '陶芸体験' }
+
+  const responses = await Promise.all([
+    postJson('/api/outings', newOuting, Cookie),
+    postJson('/api/outings', newOuting, Cookie),
+  ])
+
+  expect(responses.map((response) => response.status)).toEqual([201, 201])
+  expect(await getDatabase().select().from(outings)).toHaveLength(1)
+})
+
+test('別々のデートを同時に作っても、番号が重ならない', async () => {
+  const Cookie = await signUpWithPartner()
+  const titles = ['1つ目', '2つ目', '3つ目', '4つ目', '5つ目']
+
+  await Promise.all(
+    titles.map((title) =>
+      postJson('/api/outings', { id: crypto.randomUUID(), title }, Cookie),
+    ),
+  )
+
+  const rows = await getDatabase()
+    .select({ number: outings.number })
+    .from(outings)
+  expect(rows.map((row) => row.number).sort()).toEqual([1, 2, 3, 4, 5])
+})
+
+test('呼び名を登録する前は、デートを作れない', async () => {
+  const Cookie = readCookie(await signUp(OWNER_EMAIL))
+
+  const response = await postJson(
+    '/api/outings',
+    { id: crypto.randomUUID(), title: '陶芸体験' },
+    Cookie,
+  )
+
+  expect(response.status).toBe(409)
+  expect(await getDatabase().select().from(outings)).toHaveLength(0)
+})
+
+test.each([
+  ['タイトルが空白だけ', { title: '  ' }],
+  ['ない日付', { title: '陶芸体験', heldOn: '2027-02-30' }],
+  ['マイナスの予算', { title: '陶芸体験', budgetYen: -1 }],
+])('%s なら、400を返す', async (_, input) => {
+  const Cookie = await signUpWithPartner()
+
+  const response = await postJson(
+    '/api/outings',
+    { id: crypto.randomUUID(), ...input },
+    Cookie,
+  )
+  const { error } = await response.json()
+
+  expect(response.status).toBe(400)
+  expect(error.code).toBe('invalid_input')
 })
