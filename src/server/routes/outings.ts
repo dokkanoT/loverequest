@@ -4,6 +4,7 @@ import { validateJson } from '@/server/middleware/validate-json'
 import { validateNumber } from '@/server/middleware/validate-number'
 import {
   createOuting,
+  editOuting,
   getOuting,
   listOutings,
 } from '@/server/services/outing-service'
@@ -19,6 +20,11 @@ const newOutingSchema = z.object({
   budgetYen: z.int32().nonnegative().nullish(),
   isGroup: z.boolean().optional(),
 })
+
+const outingChangesSchema = newOutingSchema
+  .omit({ id: true })
+  .partial()
+  .refine((changes) => Object.keys(changes).length > 0)
 
 const outingNotFound = {
   error: { code: 'not_found', message: 'このデートは見つかりませんでした' },
@@ -53,3 +59,15 @@ export const outing = new Hono<OwnerEnv>()
 
     return outing ? c.json({ outing }, 200) : c.json(outingNotFound, 404)
   })
+  .patch(
+    '/:number',
+    validateNumber,
+    validateJson(outingChangesSchema),
+    async (c) => {
+      const { number } = c.req.valid('param')
+      const changes = c.req.valid('json')
+      const outing = await editOuting(c.get('userId'), number, changes)
+
+      return outing ? c.json({ outing }, 200) : c.json(outingNotFound, 404)
+    },
+  )
