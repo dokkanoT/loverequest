@@ -120,19 +120,36 @@ export async function updateOuting(
   return outing
 }
 
-// 同時に2回保存しても流れが混ざらないよう、トランザクションが終わるまで、ほかの保存を待たせる。
+// 同時に2回保存しても、流れや状態が混ざらないよう、トランザクションが終わるまで、ほかの保存を待たせる。
 export async function lockOuting(
   userId: string,
   number: number,
   transaction: Transaction,
 ) {
   const [outing] = await transaction
-    .select({ id: outings.id, number: outings.number })
+    .select({
+      id: outings.id,
+      number: outings.number,
+      status: outings.status,
+      heldOn: outings.heldOn,
+    })
     .from(outings)
     .where(and(eq(outings.userId, userId), eq(outings.number, number)))
     .for('update')
 
   return outing
+}
+
+export async function updateOutingStatus(
+  userId: string,
+  id: string,
+  changes: { status: OutingStatus; heldOn?: string },
+  transaction: Transaction,
+) {
+  await transaction
+    .update(outings)
+    .set(changes)
+    .where(and(eq(outings.userId, userId), eq(outings.id, id)))
 }
 
 export async function deleteStops(
