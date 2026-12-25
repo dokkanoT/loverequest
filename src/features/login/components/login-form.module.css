@@ -1,0 +1,19 @@
+/* 指で押しやすい高さにする。Primerの標準(32px)は、マウスで使う広い画面だけにする。 */
+.control {
+  min-height: var(--control-xlarge-size);
+}
+
+/* 16pxより小さいと、iPhoneが入力のたびに画面を拡大するため。 */
+.control input {
+  font-size: var(--text-body-size-large);
+}
+
+@media (min-width: 1012px) {
+  .control {
+    min-height: var(--control-medium-size);
+  }
+
+  .control input {
+    font-size: var(--text-body-size-medium);
+  }
+}
