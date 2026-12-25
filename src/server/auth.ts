@@ -32,6 +32,7 @@ function createAuth() {
           before: async (user) => {
             if (user.email.toLowerCase() !== environment.OWNER_EMAIL) {
               throw new APIError('FORBIDDEN', {
+                code: 'SIGN_UP_NOT_ALLOWED',
                 message: 'このメールアドレスでは登録できません',
               })
             }
