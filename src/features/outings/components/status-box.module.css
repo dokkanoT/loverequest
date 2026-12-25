@@ -1,0 +1,6 @@
+.box {
+  padding: var(--base-size-16);
+  background-color: var(--bgColor-muted);
+  border: var(--borderWidth-thin) solid var(--borderColor-default);
+  border-radius: var(--borderRadius-medium);
+}
