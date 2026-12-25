@@ -1,14 +1,13 @@
 import { beforeEach, expect, test } from 'vitest'
 import { getDatabase } from '@/db/client'
 import { users } from '@/db/schema/auth'
+import { deleteEverything } from '@/testing/delete-everything'
 import { postToAuth, signUp } from '@/testing/owner'
 import { ownerPassword, testVariables } from '@/testing/variables'
 
 const { OWNER_EMAIL } = testVariables
 
-beforeEach(async () => {
-  await getDatabase().delete(users)
-})
+beforeEach(deleteEverything)
 
 test('OWNER_EMAILと違うアドレスは、登録できない', async () => {
   const response = await signUp('someone@example.com')

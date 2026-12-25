@@ -1,7 +1,9 @@
 import { Hono } from 'hono'
+import { handleError } from '@/server/middleware/handle-error'
 import { requireOwner } from '@/server/middleware/require-owner'
 import { auth } from '@/server/routes/auth'
 import { health } from '@/server/routes/health'
+import { outing } from '@/server/routes/outings'
 
 export const app = new Hono()
   .basePath('/api')
@@ -9,6 +11,7 @@ export const app = new Hono()
   .route('/auth', auth)
   // ここから下は、全部ログイン必須。ログインなしで呼べるものだけを、この上に置く。
   .use(requireOwner)
+  .route('/outings', outing)
 
 app.notFound((c) =>
   c.json(
@@ -16,5 +19,7 @@ app.notFound((c) =>
     404,
   ),
 )
+
+app.onError(handleError)
 
 export type AppType = typeof app

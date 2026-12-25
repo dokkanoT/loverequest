@@ -204,6 +204,7 @@ outingsと1対1。行がなければ「review required」。
 | PUT /outings/:number/record | 下書きの保存 |
 | POST /outings/:number/record/submit | 記録の確定 |
 | POST /outings/:number/commits | 記録中の1行メモ。下の表のとおり振り分ける |
+| POST /partners | 呼び名の登録。初めて開いたときに1回だけ |
 | GET, PATCH /partners/current | README |
 | POST, PATCH, DELETE /facts/:id? | READMEの項目 |
 | POST /outings/:number/photos | 写真の追加(1枚ずつ) |
@@ -217,7 +218,7 @@ outingsと1対1。行がなければ「review required」。
 
 新しく作るものの `id` は**画面側で作ったUUID**を送る。同じ `id` が2回届いたら、2回目は何もせず成功を返す。電波が悪いときの送り直しで二重に登録しないため。
 
-エラーは `{ error: { code, message } }` にそろえる。他人のデータは403ではなく404。
+エラーは `{ error: { code, message } }` にそろえる。思わぬエラーのログには、種類、番号、起きた場所だけを残す。他人のデータは403ではなく404。
 
 ### 1行メモの振り分け
 
@@ -238,7 +239,10 @@ outingsと1対1。行がなければ「review required」。
 | `/login` | ログイン | ログインと、初回の登録。ログインしていなければ、どの画面からもここへ来る |
 | `/` | Overview | 草、未記入の記録、次のデート、Checks |
 | `/pulls` | デート一覧 | Open / Mergedの切り替え、検索 |
+| `/pulls/new` | 作成 | タイトルだけでも作れる |
 | `/pulls/:number` | 詳細 | Description、Commits、Checks、Merge |
+| `/pulls/:number/edit` | 編集 | タイトル、日にち、集合、予算など |
+| `/pulls/:number/commits` | 流れの編集 | 追加、削除、並べ替え |
 | `/pulls/:number/postmortem` | 記録 | 1行メモ、写真、DVSS、金額、所感、未送信の件数 |
 | `/readme` | 相手のページ | Allowlist、Denylist、Changelog、TODO |
 | `/issues` | 行きたい場所、話したいこと | 「PRに入れる」で計画に追加 |
@@ -260,7 +264,10 @@ outingsと1対1。行がなければ「review required」。
 
 - 1012pxはPrimerの `large` の境目。その間の幅では1列のまま中央に寄せる。
 - 「次のデート」は、日付が今日以降で一番近いDraft。なければ日付未定のDraftのうち新しいもの。
-- 検索は `is:open` `is:merged` `is:draft` `score:>=7.0` と、ふつうの言葉。言葉はタイトル、場所、メモ、所感から探す。
+- 一覧は日にちの新しい順。未定のものを先頭に置く。中止したデートは出さず、検索の `is:closed` で探す。
+- 日にちが未定のままMergeするときは、日にちを聞く。最初は今日を入れておく。
+- 「今日」は端末の日付を使い、APIに送る。サーバーの時刻はUTCで、日本の朝は前の日になるため。
+- 検索は `is:open` `is:merged` `is:draft` `is:closed` `score:>=7.0` と、ふつうの言葉。言葉はタイトル、場所、メモ、所感から探す。
 - Checksが残っていてもMergeはできる。
 - **草の濃さ:** デートなし0、記録なし・None・Low 1、Medium 2、High 3、Critical 4。同じ日に複数あれば濃いほう。
 - **Denylistとの照合:** 苦手な言葉が「流れ」の文字に含まれるかだけを見る。含まれたら黄色で知らせる。「カレーにはパクチーが入る」のような推測はしない。

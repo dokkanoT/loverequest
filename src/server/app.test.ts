@@ -1,13 +1,10 @@
 import { beforeEach, expect, test } from 'vitest'
-import { getDatabase } from '@/db/client'
-import { users } from '@/db/schema/auth'
 import { app } from '@/server/app'
+import { deleteEverything } from '@/testing/delete-everything'
 import { readCookie, signUp } from '@/testing/owner'
 import { testVariables } from '@/testing/variables'
 
-beforeEach(async () => {
-  await getDatabase().delete(users)
-})
+beforeEach(deleteEverything)
 
 test('ないパスには、決まった形のエラーを404で返す', async () => {
   const Cookie = readCookie(await signUp(testVariables.OWNER_EMAIL))

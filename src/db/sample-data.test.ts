@@ -1,21 +1,16 @@
-import { sql } from 'drizzle-orm'
-import { afterEach, beforeEach, expect, test } from 'vitest'
+import { beforeEach, expect, test } from 'vitest'
 import { getDatabase } from '@/db/client'
 import { insertSampleData } from '@/db/sample-data'
 import { ideas } from '@/db/schema/ideas'
 import { outings } from '@/db/schema/outings'
 import { partners } from '@/db/schema/partners'
+import { deleteEverything } from '@/testing/delete-everything'
 import { signUp } from '@/testing/owner'
 import { testVariables } from '@/testing/variables'
 
 const { OWNER_EMAIL } = testVariables
 
-async function deleteEverything() {
-  await getDatabase().execute(sql`TRUNCATE users CASCADE`)
-}
-
 beforeEach(deleteEverything)
-afterEach(deleteEverything)
 
 test('デートとIssueの番号が、重ならずに次の番号の手前まで続く', async () => {
   await signUp(OWNER_EMAIL)

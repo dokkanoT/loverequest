@@ -3,6 +3,7 @@ import { beforeEach, expect, test } from 'vitest'
 import { getDatabase } from '@/db/client'
 import { sessions, users } from '@/db/schema/auth'
 import { requireOwner } from '@/server/middleware/require-owner'
+import { deleteEverything } from '@/testing/delete-everything'
 import { readCookie, signUp } from '@/testing/owner'
 import { testVariables } from '@/testing/variables'
 
@@ -12,9 +13,7 @@ const protectedApp = new Hono()
   .use(requireOwner)
   .get('/', (c) => c.json({ userId: c.get('userId') }))
 
-beforeEach(async () => {
-  await getDatabase().delete(users)
-})
+beforeEach(deleteEverything)
 
 test('ログインしていなければ、決まった形のエラーを401で返す', async () => {
   const response = await protectedApp.request('/')
