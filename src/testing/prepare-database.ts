@@ -1,10 +1,9 @@
 import { Client } from 'pg'
 import { applyMigrations } from '../db/apply-migrations.ts'
-import { testVariables } from './variables.ts'
 
-// テスト全体の前に1回だけ動く。毎回作り直すので、前のテストの残りに左右されない。
-export async function setup() {
-  const testUrl = new URL(testVariables.DATABASE_URL)
+// 毎回作り直すので、前のテストの残りに左右されない。
+export async function prepareDatabase(databaseUrl: string) {
+  const testUrl = new URL(databaseUrl)
   const databaseName = testUrl.pathname.slice(1)
   const adminUrl = new URL('/postgres', testUrl)
 

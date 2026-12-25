@@ -94,6 +94,7 @@ src/
   environment.ts            環境変数を確かめて読む
   instrumentation.ts        起動時に環境変数を確かめる
   proxy.ts                  ログインしていない人を /login へ案内する
+e2e/                        Playwrightのテスト
 ```
 
 ```ts

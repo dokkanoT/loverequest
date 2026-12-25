@@ -21,8 +21,10 @@
     "check": "biome check . && tsc --noEmit && depcruise src",
     "format": "biome check --write .",
     "test": "vitest run",
+    "test:e2e": "playwright test",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "node --env-file-if-exists=.env src/db/migrate.ts"
+    "db:migrate": "node --env-file-if-exists=.env src/db/migrate.ts",
+    "db:seed": "node --env-file-if-exists=.env src/db/seed.ts"
   },
   "dependencies": {
     "@hono/vercel": "1.0.1",
@@ -40,6 +42,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
+    "@playwright/test": "1.66.1",
     "@types/node": "26.6.12",
     "@types/pg": "8.23.1",
     "@types/react": "19.3.4",

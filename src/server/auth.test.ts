@@ -1,8 +1,8 @@
 import { beforeEach, expect, test } from 'vitest'
 import { getDatabase } from '@/db/client'
 import { users } from '@/db/schema/auth'
-import { ownerPassword, postToAuth, signUp } from '@/testing/owner'
-import { testVariables } from '@/testing/variables'
+import { postToAuth, signUp } from '@/testing/owner'
+import { ownerPassword, testVariables } from '@/testing/variables'
 
 const { OWNER_EMAIL } = testVariables
 

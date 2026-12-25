@@ -1,7 +1,5 @@
 import { app } from '@/server/app'
-import { testVariables } from './variables'
-
-export const ownerPassword = 'only-for-tests'
+import { ownerPassword, testVariables } from './variables'
 
 export function postToAuth(path: string, body: object) {
   return app.request(`/api/auth/${path}`, {
