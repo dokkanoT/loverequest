@@ -7,6 +7,7 @@ import {
   editOuting,
   getOuting,
   listOutings,
+  replaceStops,
 } from '@/server/services/outing-service'
 import type { OwnerEnv } from '../middleware/require-owner'
 
@@ -25,6 +26,19 @@ const outingChangesSchema = newOutingSchema
   .omit({ id: true })
   .partial()
   .refine((changes) => Object.keys(changes).length > 0)
+
+const stopsSchema = z.object({
+  // 並んでいる順が、そのまま流れの順番になる。
+  stops: z.array(
+    z.object({
+      id: z.uuid(),
+      timeLabel: z.string().nullish(),
+      place: z.string().trim().min(1),
+      activity: z.string().nullish(),
+      memo: z.string().nullish(),
+    }),
+  ),
+})
 
 const outingNotFound = {
   error: { code: 'not_found', message: 'このデートは見つかりませんでした' },
@@ -67,6 +81,18 @@ export const outing = new Hono<OwnerEnv>()
       const { number } = c.req.valid('param')
       const changes = c.req.valid('json')
       const outing = await editOuting(c.get('userId'), number, changes)
+
+      return outing ? c.json({ outing }, 200) : c.json(outingNotFound, 404)
+    },
+  )
+  .put(
+    '/:number/stops',
+    validateNumber,
+    validateJson(stopsSchema),
+    async (c) => {
+      const { number } = c.req.valid('param')
+      const { stops } = c.req.valid('json')
+      const outing = await replaceStops(c.get('userId'), number, stops)
 
       return outing ? c.json({ outing }, 200) : c.json(outingNotFound, 404)
     },
