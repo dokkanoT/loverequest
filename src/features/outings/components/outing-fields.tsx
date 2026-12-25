@@ -1,7 +1,8 @@
 import { Checkbox, FormControl, Textarea, TextInput } from '@primer/react'
+import type { OutingInput } from '@/features/outings/read-outing-input'
 import formControlStyles from '@/shared/form-control.module.css'
 
-export function OutingFields() {
+export function OutingFields({ initialInput }: { initialInput?: OutingInput }) {
   return (
     <>
       <FormControl required>
@@ -10,6 +11,7 @@ export function OutingFields() {
           block
           className={formControlStyles.control}
           name="title"
+          defaultValue={initialInput?.title ?? ''}
           autoComplete="off"
         />
       </FormControl>
@@ -20,6 +22,7 @@ export function OutingFields() {
           className={formControlStyles.control}
           type="date"
           name="heldOn"
+          defaultValue={initialInput?.heldOn ?? ''}
         />
         <FormControl.Caption>未定なら空のまま</FormControl.Caption>
       </FormControl>
@@ -29,6 +32,7 @@ export function OutingFields() {
           block
           className={formControlStyles.control}
           name="area"
+          defaultValue={initialInput?.area ?? ''}
           autoComplete="off"
         />
       </FormControl>
@@ -38,6 +42,7 @@ export function OutingFields() {
           block
           className={formControlStyles.control}
           name="meeting"
+          defaultValue={initialInput?.meeting ?? ''}
           autoComplete="off"
         />
         <FormControl.Caption>例：13:00 駅の改札</FormControl.Caption>
@@ -49,6 +54,7 @@ export function OutingFields() {
           className={formControlStyles.control}
           type="number"
           name="budgetYen"
+          defaultValue={initialInput?.budgetYen ?? ''}
           inputMode="numeric"
           min={0}
         />
@@ -59,12 +65,13 @@ export function OutingFields() {
           block
           className={formControlStyles.control}
           name="description"
+          defaultValue={initialInput?.description ?? ''}
           rows={4}
           resize="vertical"
         />
       </FormControl>
       <FormControl>
-        <Checkbox name="isGroup" />
+        <Checkbox name="isGroup" defaultChecked={initialInput?.isGroup} />
         <FormControl.Label>ほかの人も一緒</FormControl.Label>
       </FormControl>
     </>

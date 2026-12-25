@@ -1,8 +1,10 @@
 'use client'
 
-import { ChevronLeftIcon } from '@primer/octicons-react'
-import { Banner, Heading, Spinner, Stack, StateLabel } from '@primer/react'
+import { PencilIcon } from '@primer/octicons-react'
+import { Heading, LinkButton, Stack, StateLabel } from '@primer/react'
 import Link from 'next/link'
+import { BackLink } from '@/features/outings/components/back-link'
+import { OutingLoader } from '@/features/outings/components/outing-loader'
 import { OutingSchedule } from '@/features/outings/components/outing-schedule'
 import { SectionBox } from '@/features/outings/components/section-box'
 import { StopTimeline } from '@/features/outings/components/stop-timeline'
@@ -10,7 +12,7 @@ import {
   type OutingWithStops,
   useOuting,
 } from '@/features/outings/hooks/use-outing'
-import { describeRequestError } from '@/shared/describe-request-error'
+import formControlStyles from '@/shared/form-control.module.css'
 import styles from './outing-detail.module.css'
 
 const statusLabels = {
@@ -24,9 +26,19 @@ function OutingContent({ outing }: { outing: OutingWithStops }) {
 
   return (
     <>
-      <Heading as="h1" variant="large" className={styles.title}>
-        {outing.title} <span className={styles.muted}>#{outing.number}</span>
-      </Heading>
+      <div className={styles.heading}>
+        <Heading as="h1" variant="large" className={styles.title}>
+          {outing.title} <span className={styles.muted}>#{outing.number}</span>
+        </Heading>
+        <LinkButton
+          as={Link}
+          href={`/pulls/${outing.number}/edit`}
+          leadingVisual={PencilIcon}
+          className={formControlStyles.control}
+        >
+          編集
+        </LinkButton>
+      </div>
       <div>
         <StateLabel status={status}>{text}</StateLabel>
       </div>
@@ -50,19 +62,14 @@ function OutingContent({ outing }: { outing: OutingWithStops }) {
 }
 
 export function OutingDetail({ number }: { number: string }) {
-  const { data: outing, error } = useOuting(number)
+  const { data, error } = useOuting(number)
 
   return (
     <Stack>
-      <Link href="/pulls" className={styles.backLink}>
-        <ChevronLeftIcon />
-        Pull requests
-      </Link>
-      {outing && <OutingContent outing={outing} />}
-      {!outing && error && (
-        <Banner variant="critical" title={describeRequestError(error)} />
-      )}
-      {!outing && !error && <Spinner srText="読み込み中" />}
+      <BackLink href="/pulls">Pull requests</BackLink>
+      <OutingLoader outing={data} error={error}>
+        {(outing) => <OutingContent outing={outing} />}
+      </OutingLoader>
     </Stack>
   )
 }
