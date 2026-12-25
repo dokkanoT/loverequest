@@ -40,5 +40,6 @@ jobs:
         run: |
           pnpm db:generate
           test -z "$(git status --porcelain src/db/migrations)"
-      - run: pnpm exec playwright install --with-deps --only-shell chromium
+      # Chromiumが使う部品は、CIの環境に最初からある。--with-deps を付けると、使わないフォントの取得に何分もかかることがある。
+      - run: pnpm exec playwright install --only-shell chromium
       - run: pnpm test:e2e
