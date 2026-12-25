@@ -1,6 +1,6 @@
 import { Heading, Stack, Text } from '@primer/react'
 import { NewOutingLink } from '@/features/outings/components/new-outing-link'
-import { OutingList } from '@/features/outings/components/outing-list'
+import { OutingBrowser } from '@/features/outings/components/outing-browser'
 
 export default function OutingsPage() {
   return (
@@ -14,7 +14,7 @@ export default function OutingsPage() {
         </Stack>
         <NewOutingLink />
       </Stack>
-      <OutingList />
+      <OutingBrowser />
     </Stack>
   )
 }

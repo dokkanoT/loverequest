@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray } from 'drizzle-orm'
+import { and, desc, eq, ilike, inArray, or } from 'drizzle-orm'
 import { getDatabase } from '@/db/client'
 import { outingRecords } from '@/db/schema/outing-records'
 import { outingStops } from '@/db/schema/outing-stops'
@@ -19,7 +19,22 @@ export type NewOuting = Pick<
   | 'isGroup'
 >
 
-export function findOutingsByStatus(userId: string, statuses: OutingStatus[]) {
+// LIKEでは % と _ が「何でもよい」の意味になるので、ただの文字として探す。
+function matchWord(word: string) {
+  const pattern = `%${word.replace(/[\\%_]/g, '\\$&')}%`
+
+  return or(
+    ilike(outings.title, pattern),
+    ilike(outings.area, pattern),
+    ilike(outings.description, pattern),
+    ilike(outingRecords.impression, pattern),
+  )
+}
+
+export function findOutings(
+  userId: string,
+  { statuses, words }: { statuses: OutingStatus[]; words: string[] },
+) {
   return (
     getDatabase()
       .select({
@@ -36,7 +51,13 @@ export function findOutingsByStatus(userId: string, statuses: OutingStatus[]) {
       })
       .from(outings)
       .leftJoin(outingRecords, eq(outingRecords.outingId, outings.id))
-      .where(and(eq(outings.userId, userId), inArray(outings.status, statuses)))
+      .where(
+        and(
+          eq(outings.userId, userId),
+          inArray(outings.status, statuses),
+          ...words.map(matchWord),
+        ),
+      )
       // PostgreSQLの降順では、空の値が先に来る。日にちが未定のデートは、これからのものなので一番上でよい。
       .orderBy(desc(outings.heldOn), desc(outings.number))
   )

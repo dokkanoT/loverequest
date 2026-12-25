@@ -1,26 +1,32 @@
-import { GitMergeIcon, GitPullRequestDraftIcon } from '@primer/octicons-react'
+import {
+  GitMergeIcon,
+  GitPullRequestClosedIcon,
+  GitPullRequestDraftIcon,
+} from '@primer/octicons-react'
 import { Label } from '@primer/react'
 import Link from 'next/link'
 import { formatHeldOn } from '@/domain/format-held-on'
 import type { Outing } from '@/features/outings/hooks/use-outings'
 import styles from './outing-row.module.css'
 
+const statusIcons = {
+  draft: <GitPullRequestDraftIcon className={styles.draftIcon} />,
+  merged: <GitMergeIcon className={styles.mergedIcon} />,
+  closed: <GitPullRequestClosedIcon className={styles.closedIcon} />,
+}
+
 export function OutingRow({ outing }: { outing: Outing }) {
-  const isMerged = outing.status === 'merged'
-  const yen = isMerged ? outing.costYen : outing.budgetYen
+  const yen = outing.status === 'merged' ? outing.costYen : outing.budgetYen
 
   return (
     <li className={styles.row}>
-      {isMerged ? (
-        <GitMergeIcon className={styles.mergedIcon} />
-      ) : (
-        <GitPullRequestDraftIcon className={styles.draftIcon} />
-      )}
+      {statusIcons[outing.status]}
       <div className={styles.title}>
         <Link href={`/pulls/${outing.number}`} className={styles.link}>
           {outing.title}
         </Link>
-        {!isMerged && <Label variant="secondary">Draft</Label>}
+        {outing.status === 'draft' && <Label variant="secondary">Draft</Label>}
+        {outing.status === 'closed' && <Label variant="danger">Closed</Label>}
         {outing.isReviewRequired && (
           <Label variant="attention">review required</Label>
         )}

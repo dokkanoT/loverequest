@@ -40,3 +40,30 @@ test('デートを作り、流れを足し、行ってきた日を入れてMerge
     page.getByRole('listitem').filter({ hasText: title }),
   ).toContainText('review required')
 })
+
+test('中止したデートは一覧から消え、is:closed で探せる', async ({ page }, {
+  project,
+}) => {
+  const title = `動物園(${project.name})`
+
+  await page.goto('/pulls/new')
+  await page.getByLabel('タイトル').fill(title)
+  await page.getByRole('button', { name: 'Draftを作る' }).click()
+  await page.getByRole('button', { name: 'Close pull request' }).click()
+  await expect(
+    page.getByRole('button', { name: 'Reopen pull request' }),
+  ).toBeVisible()
+
+  await page.getByRole('link', { name: 'Pull requests' }).first().click()
+  // 'Open' だけだと、前の画面の「Reopen」にも当てはまり、一覧を待たずに進んでしまう。
+  await expect(page.getByRole('button', { name: /^\d+ Open$/ })).toBeVisible()
+  await expect(page.getByText(title)).toBeHidden()
+
+  await page.getByLabel('デートを検索').fill(`is:closed ${title}`)
+  await page.getByLabel('デートを検索').press('Enter')
+  await expect(page.getByText('1件見つかりました')).toBeVisible()
+  await expect(page.getByRole('listitem')).toContainText(title)
+
+  await page.getByRole('button', { name: '検索をやめる' }).click()
+  await expect(page.getByRole('button', { name: /^\d+ Open$/ })).toBeVisible()
+})

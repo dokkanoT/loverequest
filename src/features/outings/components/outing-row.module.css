@@ -17,6 +17,10 @@
   color: var(--fgColor-done);
 }
 
+.closedIcon {
+  color: var(--fgColor-closed);
+}
+
 .title {
   display: flex;
   flex-wrap: wrap;

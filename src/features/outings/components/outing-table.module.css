@@ -1,0 +1,52 @@
+.box {
+  border: var(--borderWidth-thin) solid var(--borderColor-default);
+  border-radius: var(--borderRadius-medium);
+}
+
+.header {
+  display: flex;
+  padding: var(--base-size-4);
+  background-color: var(--bgColor-muted);
+  border-radius: var(--borderRadius-medium) var(--borderRadius-medium) 0 0;
+}
+
+/* 列の名前は、表の形に並べる広い画面だけで出す。 */
+.columnNames {
+  display: none;
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.empty {
+  margin: 0;
+  padding: var(--base-size-24);
+  color: var(--fgColor-muted);
+  text-align: center;
+  border-top: var(--borderWidth-thin) solid var(--borderColor-default);
+}
+
+@media (min-width: 1012px) {
+  /* 列の幅は outing-row.module.css の .row と同じにする。 */
+  .columnNames {
+    display: grid;
+    grid-template-columns: var(--base-size-16) 5fr 2fr 2fr 1fr;
+    column-gap: var(--base-size-8);
+    padding: var(--base-size-8) var(--base-size-16);
+    color: var(--fgColor-muted);
+    font-size: var(--text-body-size-small);
+    font-weight: var(--base-text-weight-semibold);
+    border-top: var(--borderWidth-thin) solid var(--borderColor-default);
+  }
+
+  .titleColumnName {
+    grid-column: 1 / 3;
+  }
+
+  .yenColumnName {
+    text-align: right;
+  }
+}
