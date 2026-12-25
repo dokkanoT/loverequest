@@ -1,0 +1,4 @@
+.page {
+  max-width: var(--breakpoint-medium);
+  margin-inline: auto;
+}

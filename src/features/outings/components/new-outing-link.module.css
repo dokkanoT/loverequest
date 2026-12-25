@@ -1,0 +1,9 @@
+.longLabel {
+  display: none;
+}
+
+@media (min-width: 1012px) {
+  .longLabel {
+    display: inline;
+  }
+}
