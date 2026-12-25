@@ -6,7 +6,7 @@ export default defineConfig({
   test: {
     include: ['src/**/*.test.ts'],
     env: testVariables,
-    globalSetup: './src/testing/prepare-database.ts',
+    globalSetup: './src/testing/vitest-setup.ts',
     // 同じDBを使うので、ファイルを同時に走らせない。
     fileParallelism: false,
   },
