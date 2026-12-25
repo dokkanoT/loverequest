@@ -1,5 +1,6 @@
 import { GitMergeIcon, GitPullRequestDraftIcon } from '@primer/octicons-react'
-import { Label, Text } from '@primer/react'
+import { Label } from '@primer/react'
+import Link from 'next/link'
 import { formatHeldOn } from '@/domain/format-held-on'
 import type { Outing } from '@/features/outings/hooks/use-outings'
 import styles from './outing-row.module.css'
@@ -16,7 +17,9 @@ export function OutingRow({ outing }: { outing: Outing }) {
         <GitPullRequestDraftIcon className={styles.draftIcon} />
       )}
       <div className={styles.title}>
-        <Text weight="semibold">{outing.title}</Text>
+        <Link href={`/pulls/${outing.number}`} className={styles.link}>
+          {outing.title}
+        </Link>
         {!isMerged && <Label variant="secondary">Draft</Label>}
         {outing.isReviewRequired && (
           <Label variant="attention">review required</Label>

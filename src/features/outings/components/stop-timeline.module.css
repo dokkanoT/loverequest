@@ -1,0 +1,19 @@
+.muted {
+  color: var(--fgColor-muted);
+}
+
+.body {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--base-size-16);
+}
+
+.stop {
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+}
+
+.place {
+  color: var(--fgColor-default);
+}

@@ -5,6 +5,8 @@
 }
 
 .main {
+  /* 中身の重なり順を、ここに閉じ込める。スマホの下のメニューの上に、中身が重なって見えるのを防ぐ。 */
+  isolation: isolate;
   flex: 1;
   width: 100%;
   max-width: var(--breakpoint-xlarge);

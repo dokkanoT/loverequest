@@ -1,6 +1,7 @@
 import { and, desc, eq, inArray } from 'drizzle-orm'
 import { getDatabase } from '@/db/client'
 import { outingRecords } from '@/db/schema/outing-records'
+import { outingStops } from '@/db/schema/outing-stops'
 import { outings } from '@/db/schema/outings'
 import type { Transaction } from '@/server/repositories/run-in-transaction'
 
@@ -39,6 +40,42 @@ export function findOutingsByStatus(userId: string, statuses: OutingStatus[]) {
       // PostgreSQLの降順では、空の値が先に来る。日にちが未定のデートは、これからのものなので一番上でよい。
       .orderBy(desc(outings.heldOn), desc(outings.number))
   )
+}
+
+export async function findOutingByNumber(userId: string, number: number) {
+  const [outing] = await getDatabase()
+    .select({
+      id: outings.id,
+      number: outings.number,
+      title: outings.title,
+      description: outings.description,
+      status: outings.status,
+      heldOn: outings.heldOn,
+      area: outings.area,
+      meeting: outings.meeting,
+      budgetYen: outings.budgetYen,
+      isGroup: outings.isGroup,
+    })
+    .from(outings)
+    .where(and(eq(outings.userId, userId), eq(outings.number, number)))
+
+  return outing
+}
+
+export function findStops(userId: string, outingId: string) {
+  return getDatabase()
+    .select({
+      id: outingStops.id,
+      timeLabel: outingStops.timeLabel,
+      place: outingStops.place,
+      activity: outingStops.activity,
+      memo: outingStops.memo,
+    })
+    .from(outingStops)
+    .where(
+      and(eq(outingStops.userId, userId), eq(outingStops.outingId, outingId)),
+    )
+    .orderBy(outingStops.position)
 }
 
 export async function findOutingById(

@@ -1,4 +1,5 @@
 .row {
+  position: relative;
   display: grid;
   grid-template-columns: var(--base-size-16) 1fr;
   column-gap: var(--base-size-8);
@@ -21,6 +22,19 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--base-size-4) var(--base-size-8);
+}
+
+.link {
+  color: var(--fgColor-default);
+  font-weight: var(--base-text-weight-semibold);
+  text-decoration: none;
+}
+
+/* 指で押しやすいよう、行のどこを押しても開けるようにする。 */
+.link::after {
+  position: absolute;
+  inset: 0;
+  content: "";
 }
 
 .details {
@@ -78,5 +92,11 @@
   .area::before,
   .yen::before {
     content: none;
+  }
+}
+
+@media (hover: hover) {
+  .row:hover {
+    background-color: var(--bgColor-muted);
   }
 }
