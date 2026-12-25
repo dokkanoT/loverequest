@@ -87,6 +87,6 @@ export function replaceStops(userId: string, number: number, stops: NewStop[]) {
       await insertStops(userId, outing.id, stops, transaction)
     }
 
-    return outing
+    return { id: outing.id, number: outing.number }
   })
 }

@@ -1,5 +1,6 @@
-/* 指で押しやすい高さにする。Primerの標準(32px)は、マウスで使う広い画面だけにする。 */
-.control {
+/* 指で押しやすい高さにする。Primerの標準(32px)は、マウスで使う広い画面だけにする。
+   同じ名前を2回書くのは、CSSが読まれる順番によって、Primerの高さに負けることがあるため。 */
+.control.control {
   min-height: var(--control-xlarge-size);
 }
 
@@ -10,7 +11,7 @@
 }
 
 @media (min-width: 1012px) {
-  .control {
+  .control.control {
     min-height: var(--control-medium-size);
   }
 
