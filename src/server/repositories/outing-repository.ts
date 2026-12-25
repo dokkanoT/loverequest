@@ -42,6 +42,11 @@ export function findOutingsByStatus(userId: string, statuses: OutingStatus[]) {
   )
 }
 
+export type NewStop = Pick<
+  typeof outingStops.$inferInsert,
+  'id' | 'timeLabel' | 'place' | 'activity' | 'memo'
+>
+
 export type OutingChanges = Partial<Omit<NewOuting, 'id'>>
 
 export async function findOutingByNumber(userId: string, number: number) {
@@ -113,4 +118,44 @@ export async function updateOuting(
     .returning({ id: outings.id, number: outings.number })
 
   return outing
+}
+
+// 同時に2回保存しても流れが混ざらないよう、トランザクションが終わるまで、ほかの保存を待たせる。
+export async function lockOuting(
+  userId: string,
+  number: number,
+  transaction: Transaction,
+) {
+  const [outing] = await transaction
+    .select({ id: outings.id, number: outings.number })
+    .from(outings)
+    .where(and(eq(outings.userId, userId), eq(outings.number, number)))
+    .for('update')
+
+  return outing
+}
+
+export async function deleteStops(
+  userId: string,
+  outingId: string,
+  transaction: Transaction,
+) {
+  await transaction
+    .delete(outingStops)
+    .where(
+      and(eq(outingStops.userId, userId), eq(outingStops.outingId, outingId)),
+    )
+}
+
+export async function insertStops(
+  userId: string,
+  outingId: string,
+  stops: NewStop[],
+  transaction: Transaction,
+) {
+  await transaction
+    .insert(outingStops)
+    .values(
+      stops.map((stop, position) => ({ ...stop, userId, outingId, position })),
+    )
 }

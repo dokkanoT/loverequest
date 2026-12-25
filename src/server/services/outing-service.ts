@@ -1,10 +1,14 @@
 import {
+  deleteStops,
   findOutingById,
   findOutingByNumber,
   findOutingsByStatus,
   findStops,
   insertOuting,
+  insertStops,
+  lockOuting,
   type NewOuting,
+  type NewStop,
   type OutingChanges,
   updateOuting,
 } from '@/server/repositories/outing-repository'
@@ -69,4 +73,20 @@ export async function editOuting(
   changes: OutingChanges,
 ) {
   return (await updateOuting(userId, number, changes)) ?? null
+}
+
+export function replaceStops(userId: string, number: number, stops: NewStop[]) {
+  return runInTransaction(async (transaction) => {
+    const outing = await lockOuting(userId, number, transaction)
+    if (!outing) {
+      return null
+    }
+
+    await deleteStops(userId, outing.id, transaction)
+    if (stops.length > 0) {
+      await insertStops(userId, outing.id, stops, transaction)
+    }
+
+    return outing
+  })
 }

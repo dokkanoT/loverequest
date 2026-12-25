@@ -54,7 +54,16 @@ function OutingContent({ outing }: { outing: OutingWithStops }) {
           <OutingSchedule outing={outing} />
         </SectionBox>
         <SectionBox title="Commits" note={`流れ・${outing.stops.length}件`}>
-          <StopTimeline stops={outing.stops} />
+          <Stack>
+            <StopTimeline stops={outing.stops} />
+            <LinkButton
+              as={Link}
+              href={`/pulls/${outing.number}/commits`}
+              className={formControlStyles.control}
+            >
+              流れを編集
+            </LinkButton>
+          </Stack>
         </SectionBox>
       </div>
     </>
