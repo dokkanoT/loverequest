@@ -172,14 +172,19 @@ test('付け直した日にちがまだ先なら、断る', async () => {
 test.each([
   ['close', 'closed'],
   ['reopen', 'draft'],
-])('2回目の %s も、成功として扱う', async (action, status) => {
+])('2回目の %s も成功として扱い、何も書き込まない', async (action, status) => {
   const Cookie = await signUpWithSampleData()
+  // 書き込みがあれば更新日時が変わるので、行を丸ごと比べる。
+  const readRow = () =>
+    getDatabase().select().from(outings).where(eq(outings.number, 9))
 
   const first = await postJson(`/api/outings/9/${action}`, {}, Cookie)
+  const rowAfterFirst = await readRow()
   const second = await postJson(`/api/outings/9/${action}`, {}, Cookie)
 
   expect([first.status, second.status]).toEqual([200, 200])
-  expect((await readOuting(9))?.status).toBe(status)
+  expect(rowAfterFirst).toMatchObject([{ status }])
+  expect(await readRow()).toEqual(rowAfterFirst)
 })
 
 test.each([
