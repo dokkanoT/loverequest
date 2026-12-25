@@ -55,6 +55,9 @@ export function closeOuting(userId: string, number: number) {
     if (!outing) {
       return 'not_found'
     }
+    if (outing.status === 'closed') {
+      return 'changed'
+    }
     if (outing.status === 'merged') {
       return 'already_merged'
     }
@@ -75,6 +78,9 @@ export function reopenOuting(userId: string, number: number) {
     const outing = await lockOuting(userId, number, transaction)
     if (!outing) {
       return 'not_found'
+    }
+    if (outing.status === 'draft') {
+      return 'changed'
     }
 
     await updateOutingStatus(

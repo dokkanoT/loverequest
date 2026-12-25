@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm'
+import { eq, ne } from 'drizzle-orm'
 import { beforeEach, expect, test } from 'vitest'
 import { getDatabase } from '@/db/client'
 import { insertSampleData } from '@/db/sample-data'
@@ -152,3 +152,56 @@ test.each(['merge', 'close', 'reopen'])(
     expect(await getDatabase().select().from(outings)).toEqual(before)
   },
 )
+
+test('付け直した日にちがまだ先なら、断る', async () => {
+  const Cookie = await signUpWithSampleData()
+  await setHeldOn(9, null)
+
+  const response = await postJson(
+    '/api/outings/9/merge',
+    { today, heldOn: '2027-01-06' },
+    Cookie,
+  )
+  const { error } = await response.json()
+
+  expect(response.status).toBe(409)
+  expect(error.code).toBe('not_held_yet')
+  expect(await readOuting(9)).toEqual({ status: 'draft', heldOn: null })
+})
+
+test.each([
+  ['close', 'closed'],
+  ['reopen', 'draft'],
+])('2回目の %s も、成功として扱う', async (action, status) => {
+  const Cookie = await signUpWithSampleData()
+
+  const first = await postJson(`/api/outings/9/${action}`, {}, Cookie)
+  const second = await postJson(`/api/outings/9/${action}`, {}, Cookie)
+
+  expect([first.status, second.status]).toEqual([200, 200])
+  expect((await readOuting(9))?.status).toBe(status)
+})
+
+test.each([
+  [9, 'merge'],
+  [9, 'close'],
+  [6, 'reopen'],
+])('#%i を %s しても、ほかのデートは変わらない', async (number, action) => {
+  const Cookie = await signUpWithSampleData()
+  const readOthers = () =>
+    getDatabase()
+      .select()
+      .from(outings)
+      .where(ne(outings.number, number))
+      .orderBy(outings.number)
+  const before = await readOthers()
+
+  const response = await postJson(
+    `/api/outings/${number}/${action}`,
+    { today, heldOn: today },
+    Cookie,
+  )
+
+  expect(response.status).toBe(200)
+  expect(await readOthers()).toEqual(before)
+})
