@@ -1,0 +1,15 @@
+.schedule {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--base-size-8) var(--base-size-24);
+  margin: 0;
+}
+
+.schedule dt {
+  color: var(--fgColor-muted);
+}
+
+.schedule dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

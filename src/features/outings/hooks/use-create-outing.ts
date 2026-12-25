@@ -12,9 +12,9 @@ export function useCreateOuting() {
   return useMutation({
     mutationFn: (newOuting: NewOuting) =>
       parseResponse(apiClient.outings.$post({ json: newOuting })),
-    onSuccess: async () => {
+    onSuccess: async ({ outing }) => {
       await queryClient.invalidateQueries({ queryKey: ['outings'] })
-      router.push('/pulls')
+      router.push(`/pulls/${outing.number}`)
     },
   })
 }

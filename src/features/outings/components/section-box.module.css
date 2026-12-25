@@ -1,0 +1,26 @@
+.box {
+  border: var(--borderWidth-thin) solid var(--borderColor-default);
+  border-radius: var(--borderRadius-medium);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--base-size-12) var(--base-size-16);
+  background-color: var(--bgColor-muted);
+  border-bottom: var(--borderWidth-thin) solid var(--borderColor-default);
+  border-radius: var(--borderRadius-medium) var(--borderRadius-medium) 0 0;
+}
+
+.title {
+  font-size: var(--text-body-size-medium);
+}
+
+.note {
+  color: var(--fgColor-muted);
+}
+
+.body {
+  padding: var(--base-size-16);
+}
