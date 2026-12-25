@@ -1,9 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { parseResponse } from 'hono/client'
+import type { OutingWithStops } from '@/features/outings/hooks/use-outing'
 import { apiClient } from '@/shared/api-client'
 import { readToday } from '@/shared/read-today'
 
-type StatusChange =
+export type StatusChange =
   | { action: 'merge'; heldOn?: string }
   | { action: 'close' }
   | { action: 'reopen' }
@@ -28,17 +29,36 @@ function sendStatusChange(number: number, change: StatusChange) {
   }
 }
 
+const statusAfter = {
+  merge: 'merged',
+  close: 'closed',
+  reopen: 'draft',
+} as const
+
+function applyChange(outing: OutingWithStops, change: StatusChange) {
+  const askedHeldOn = change.action === 'merge' ? change.heldOn : undefined
+
+  return {
+    ...outing,
+    status: statusAfter[change.action],
+    heldOn: askedHeldOn ?? outing.heldOn,
+  }
+}
+
 export function useChangeOutingStatus(number: number) {
   const queryClient = useQueryClient()
-  const reloadOutings = () =>
-    queryClient.invalidateQueries({ queryKey: ['outings'] })
-
   return useMutation({
     mutationFn: (change: StatusChange) => sendStatusChange(number, change),
-    onSuccess: reloadOutings,
-    // 別の端末で先に変えていて断られることがある。圏外だと読み直しが終わらないので、待たない。
-    onError: () => {
-      reloadOutings()
+    // 変えた直後に電波が切れると、読み直せない。変わったことが分かるよう、先に画面へ反映する。
+    onSuccess: (_, change) => {
+      queryClient.setQueryData<OutingWithStops>(
+        ['outings', String(number)],
+        (outing) => outing && applyChange(outing, change),
+      )
+    },
+    // 断られたときも、別の端末で先に変えたことがあるので読み直す。圏外だと終わらないので、待たない。
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ['outings'] })
     },
   })
 }
