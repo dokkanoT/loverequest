@@ -1,0 +1,4 @@
+.form {
+  max-width: var(--overlay-width-small);
+  margin-inline: auto;
+}
