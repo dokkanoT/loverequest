@@ -55,7 +55,8 @@ test('中止したデートは一覧から消え、is:closed で探せる', asyn
   ).toBeVisible()
 
   await page.getByRole('link', { name: 'Pull requests' }).first().click()
-  await expect(page.getByRole('button', { name: 'Open' })).toBeVisible()
+  // 'Open' だけだと、前の画面の「Reopen」にも当てはまり、一覧を待たずに進んでしまう。
+  await expect(page.getByRole('button', { name: /^\d+ Open$/ })).toBeVisible()
   await expect(page.getByText(title)).toBeHidden()
 
   await page.getByLabel('デートを検索').fill(`is:closed ${title}`)
@@ -64,5 +65,5 @@ test('中止したデートは一覧から消え、is:closed で探せる', asyn
   await expect(page.getByRole('listitem')).toContainText(title)
 
   await page.getByRole('button', { name: '検索をやめる' }).click()
-  await expect(page.getByRole('button', { name: 'Open' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^\d+ Open$/ })).toBeVisible()
 })
