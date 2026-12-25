@@ -4,7 +4,8 @@
 }
 
 /* 16pxより小さいと、iPhoneが入力のたびに画面を拡大するため。 */
-.control input {
+.control input,
+.control textarea {
   font-size: var(--text-body-size-large);
 }
 
@@ -13,7 +14,8 @@
     min-height: var(--control-medium-size);
   }
 
-  .control input {
+  .control input,
+  .control textarea {
     font-size: var(--text-body-size-medium);
   }
 }

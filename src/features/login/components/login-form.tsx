@@ -10,7 +10,7 @@ import {
 } from '@primer/react'
 import { type FormEvent, useState } from 'react'
 import { type LoginMode, useLogin } from '@/features/login/hooks/use-login'
-import styles from './login-form.module.css'
+import formControlStyles from '@/shared/form-control.module.css'
 
 const labels = {
   signIn: { submit: 'ログイン', switchMode: 'はじめて使うので、登録する' },
@@ -48,7 +48,7 @@ export function LoginForm() {
           <FormControl.Label>メールアドレス</FormControl.Label>
           <TextInput
             block
-            className={styles.control}
+            className={formControlStyles.control}
             type="email"
             name="email"
             autoComplete="username"
@@ -58,7 +58,7 @@ export function LoginForm() {
           <FormControl.Label>パスワード</FormControl.Label>
           <TextInput
             block
-            className={styles.control}
+            className={formControlStyles.control}
             type="password"
             name="password"
             minLength={isSignUp ? 8 : undefined}
@@ -68,7 +68,7 @@ export function LoginForm() {
         </FormControl>
         <Button
           block
-          className={styles.control}
+          className={formControlStyles.control}
           type="submit"
           variant="primary"
           loading={isSubmitting}
@@ -77,7 +77,7 @@ export function LoginForm() {
         </Button>
         <Button
           block
-          className={styles.control}
+          className={formControlStyles.control}
           variant="invisible"
           onClick={switchMode}
         >
