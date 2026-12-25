@@ -75,9 +75,10 @@
 src/
   app/
     (main)/                 ログイン後の画面
+    login/                  ログインと、初回の登録
     api/[[...route]]/route.ts   Honoにつなぐだけ
   features/
-    outings/  record/  readme/  ideas/  overview/
+    login/  outings/  record/  readme/  ideas/  overview/
       components/  hooks/
   domain/                   dvss.ts, denylist.ts, contribution.ts
   server/
@@ -92,6 +93,7 @@ src/
   testing/                  テストだけで使うもの
   environment.ts            環境変数を確かめて読む
   instrumentation.ts        起動時に環境変数を確かめる
+  proxy.ts                  ログインしていない人を /login へ案内する
 ```
 
 ```ts
@@ -232,6 +234,7 @@ outingsと1対1。行がなければ「review required」。
 
 | URL | 画面 | 要点 |
 | --- | --- | --- |
+| `/login` | ログイン | ログインと、初回の登録。ログインしていなければ、どの画面からもここへ来る |
 | `/` | Overview | 草、未記入の記録、次のデート、Checks |
 | `/pulls` | デート一覧 | Open / Mergedの切り替え、検索 |
 | `/pulls/:number` | 詳細 | Description、Commits、Checks、Merge |
