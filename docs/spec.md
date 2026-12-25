@@ -205,7 +205,7 @@ outingsと1対1。行がなければ「review required」。
 | POST /outings/:number/record/submit | 記録の確定 |
 | POST /outings/:number/commits | 記録中の1行メモ。下の表のとおり振り分ける |
 | POST /partners | 呼び名の登録。初めて開いたときに1回だけ |
-| GET, PATCH /partners/current | README |
+| GET, PATCH /partners/current | README。GETは、呼び名が登録済みかを確かめるのにも使う。まだなら `partner` がnull |
 | POST, PATCH, DELETE /facts/:id? | READMEの項目 |
 | POST /outings/:number/photos | 写真の追加(1枚ずつ) |
 | GET /photos/:id, /photos/:id/thumbnail | 画像を返す。ログイン必須 |
@@ -217,6 +217,8 @@ outingsと1対1。行がなければ「review required」。
 | GET /jobs/reminders | 通知の送信。冪等にする |
 
 新しく作るものの `id` は**画面側で作ったUUID**を送る。同じ `id` が2回届いたら、2回目は何もせず成功を返す。電波が悪いときの送り直しで二重に登録しないため。
+
+`#6` などの番号は、作成のときにサーバーが付ける。同時に作っても重ならないよう、相手の行をロックしてから次の番号を取る。トランザクションの範囲はserviceが決め、`src/server/repositories/run-in-transaction.ts` を通して使う。
 
 エラーは `{ error: { code, message } }` にそろえる。思わぬエラーのログには、種類、番号、起きた場所だけを残す。他人のデータは403ではなく404。
 
