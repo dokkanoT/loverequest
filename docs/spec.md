@@ -197,7 +197,8 @@ outingsと1対1。行がなければ「review required」。
 | --- | --- |
 | GET /health | アプリが動いているかの確認。ログイン不要なので、動いているかどうか以外は返さない |
 | GET /overview | ホームに必要なものをまとめて返す |
-| GET, POST /outings | 一覧(`q` で検索)、作成 |
+| GET, POST /outings | 一覧、作成 |
+| POST /outings/search | 検索。言葉がURLからサーバーの記録に残らないよう、本文で送る |
 | GET, PATCH /outings/:number | 詳細、編集 |
 | PUT /outings/:number/stops | 流れを丸ごと置き換え |
 | POST /outings/:number/merge, /close, /reopen | 状態の変更 |
