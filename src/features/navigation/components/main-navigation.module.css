@@ -1,0 +1,50 @@
+/* スマホでは、親指が届く画面の下に置く。 */
+.navigation {
+  display: flex;
+  order: 1;
+  position: sticky;
+  bottom: 0;
+  padding-bottom: env(safe-area-inset-bottom);
+  background-color: var(--bgColor-muted);
+  border-top: var(--borderWidth-thin) solid var(--borderColor-default);
+}
+
+.link {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--base-size-4);
+  padding-block: var(--base-size-8);
+  color: var(--fgColor-muted);
+  font-size: var(--text-body-size-small);
+  text-decoration: none;
+  border-top: var(--borderWidth-thick) solid transparent;
+}
+
+.link[aria-current="page"] {
+  color: var(--fgColor-default);
+  font-weight: var(--base-text-weight-semibold);
+  border-color: var(--underlineNav-borderColor-active);
+}
+
+@media (min-width: 1012px) {
+  .navigation {
+    order: 0;
+    position: static;
+    gap: var(--base-size-24);
+    padding-inline: var(--base-size-24);
+    border-top: none;
+    border-bottom: var(--borderWidth-thin) solid var(--borderColor-default);
+  }
+
+  .link {
+    flex: none;
+    flex-direction: row;
+    gap: var(--base-size-8);
+    color: var(--fgColor-default);
+    font-size: var(--text-body-size-medium);
+    border-top: none;
+    border-bottom: var(--borderWidth-thick) solid transparent;
+  }
+}

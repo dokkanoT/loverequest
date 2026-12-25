@@ -1,0 +1,19 @@
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--stack-gap-condensed);
+  padding: var(--base-size-16);
+  background-color: var(--bgColor-muted);
+  border-bottom: var(--borderWidth-thin) solid var(--borderColor-default);
+}
+
+.heart {
+  color: var(--fgColor-sponsors);
+}
+
+@media (min-width: 1012px) {
+  .header {
+    padding-inline: var(--base-size-24);
+    border-bottom: none;
+  }
+}
