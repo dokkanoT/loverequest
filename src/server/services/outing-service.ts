@@ -1,4 +1,14 @@
-import { findOutingsByStatus } from '@/server/repositories/outing-repository'
+import {
+  findOutingById,
+  findOutingsByStatus,
+  insertOuting,
+  type NewOuting,
+} from '@/server/repositories/outing-repository'
+import {
+  lockPartner,
+  updateNextNumber,
+} from '@/server/repositories/partner-repository'
+import { runInTransaction } from '@/server/repositories/run-in-transaction'
 
 // 中止したデートは出さない。
 export async function listOutings(userId: string) {
@@ -8,4 +18,33 @@ export async function listOutings(userId: string) {
     ...outing,
     isReviewRequired: outing.status === 'merged' && recordId === null,
   }))
+}
+
+// 相手の呼び名がまだ登録されていなければ、何もせずnullを返す。
+export function createOuting(userId: string, newOuting: NewOuting) {
+  return runInTransaction(async (transaction) => {
+    const partner = await lockPartner(userId, transaction)
+    if (!partner) {
+      return null
+    }
+
+    const existingOuting = await findOutingById(
+      userId,
+      newOuting.id,
+      transaction,
+    )
+    if (existingOuting) {
+      return existingOuting
+    }
+
+    const number = partner.nextNumber
+    await insertOuting(
+      userId,
+      { ...newOuting, partnerId: partner.id, number },
+      transaction,
+    )
+    await updateNextNumber(userId, number + 1, transaction)
+
+    return { id: newOuting.id, number }
+  })
 }
