@@ -4,10 +4,9 @@ import { PencilIcon } from '@primer/octicons-react'
 import { Heading, LinkButton, Stack, StateLabel } from '@primer/react'
 import Link from 'next/link'
 import { BackLink } from '@/features/outings/components/back-link'
-import { DraftActions } from '@/features/outings/components/draft-actions'
 import { OutingLoader } from '@/features/outings/components/outing-loader'
 import { OutingSchedule } from '@/features/outings/components/outing-schedule'
-import { ReopenAction } from '@/features/outings/components/reopen-action'
+import { OutingStatusActions } from '@/features/outings/components/outing-status-actions'
 import { SectionBox } from '@/features/outings/components/section-box'
 import { StopTimeline } from '@/features/outings/components/stop-timeline'
 import {
@@ -41,7 +40,7 @@ function OutingContent({ outing }: { outing: OutingWithStops }) {
           編集
         </LinkButton>
       </div>
-      <div>
+      <div role="status">
         <StateLabel status={status}>{text}</StateLabel>
       </div>
       <div className={styles.sections}>
@@ -67,11 +66,7 @@ function OutingContent({ outing }: { outing: OutingWithStops }) {
             </LinkButton>
           </Stack>
         </SectionBox>
-        {outing.status === 'draft' ? (
-          <DraftActions outing={outing} />
-        ) : (
-          <ReopenAction number={outing.number} status={outing.status} />
-        )}
+        <OutingStatusActions outing={outing} />
       </div>
     </>
   )
