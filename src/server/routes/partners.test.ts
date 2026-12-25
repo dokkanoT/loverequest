@@ -2,7 +2,7 @@ import { beforeEach, expect, test } from 'vitest'
 import { app } from '@/server/app'
 import { deleteEverything } from '@/testing/delete-everything'
 import { readCookie, signUp } from '@/testing/owner'
-import { postJson } from '@/testing/post-json'
+import { postJson } from '@/testing/send-json'
 import { testVariables } from '@/testing/variables'
 
 async function readCurrentPartner(Cookie: string) {

@@ -4,6 +4,8 @@ function readText(formData: FormData, name: string) {
   return text === '' ? null : text
 }
 
+export type OutingInput = ReturnType<typeof readOutingInput>
+
 export function readOutingInput(formData: FormData) {
   const budgetYen = readText(formData, 'budgetYen')
 

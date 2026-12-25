@@ -1,6 +1,6 @@
 import { Heading, Stack, Text } from '@primer/react'
 import { NewOutingForm } from '@/features/outings/components/new-outing-form'
-import styles from './page.module.css'
+import styles from '../form-page.module.css'
 
 export default function NewOutingPage() {
   return (

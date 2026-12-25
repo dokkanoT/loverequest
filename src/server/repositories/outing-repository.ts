@@ -42,6 +42,8 @@ export function findOutingsByStatus(userId: string, statuses: OutingStatus[]) {
   )
 }
 
+export type OutingChanges = Partial<Omit<NewOuting, 'id'>>
+
 export async function findOutingByNumber(userId: string, number: number) {
   const [outing] = await getDatabase()
     .select({
@@ -97,4 +99,18 @@ export async function insertOuting(
   transaction: Transaction,
 ) {
   await transaction.insert(outings).values({ ...outing, userId })
+}
+
+export async function updateOuting(
+  userId: string,
+  number: number,
+  changes: OutingChanges,
+) {
+  const [outing] = await getDatabase()
+    .update(outings)
+    .set(changes)
+    .where(and(eq(outings.userId, userId), eq(outings.number, number)))
+    .returning({ id: outings.id, number: outings.number })
+
+  return outing
 }

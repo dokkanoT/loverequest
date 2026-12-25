@@ -5,6 +5,8 @@ import {
   findStops,
   insertOuting,
   type NewOuting,
+  type OutingChanges,
+  updateOuting,
 } from '@/server/repositories/outing-repository'
 import {
   lockPartner,
@@ -58,4 +60,13 @@ export function createOuting(userId: string, newOuting: NewOuting) {
 
     return { id: newOuting.id, number }
   })
+}
+
+// 計画をそのまま実績として直すので、行ってきたデートも編集できる。
+export async function editOuting(
+  userId: string,
+  number: number,
+  changes: OutingChanges,
+) {
+  return (await updateOuting(userId, number, changes)) ?? null
 }

@@ -8,7 +8,7 @@ import { outings } from '@/db/schema/outings'
 import { app } from '@/server/app'
 import { deleteEverything } from '@/testing/delete-everything'
 import { readCookie, signUp } from '@/testing/owner'
-import { postJson } from '@/testing/post-json'
+import { postJson, sendJson } from '@/testing/send-json'
 import { testVariables } from '@/testing/variables'
 
 const { OWNER_EMAIL } = testVariables
@@ -192,3 +192,57 @@ test.each(['999', '0', 'abc', '99999999999'])(
     expect(error.code).toBe('not_found')
   },
 )
+
+test('PATCH /api/outings/:number は、送った項目だけを直す', async () => {
+  const Cookie = await signUpWithPartner()
+  const newOuting = { id: crypto.randomUUID(), title: '散歩', area: '川沿い' }
+  await postJson('/api/outings', newOuting, Cookie)
+
+  const response = await sendJson(
+    'PATCH',
+    '/api/outings/1',
+    { heldOn: '2027-01-05', area: null },
+    Cookie,
+  )
+
+  const [savedOuting] = await getDatabase().select().from(outings)
+  expect(response.status).toBe(200)
+  expect(savedOuting).toMatchObject({
+    title: '散歩',
+    heldOn: '2027-01-05',
+    area: null,
+  })
+})
+
+test('ほかの人のデートは、直せない', async () => {
+  const Cookie = readCookie(await signUp(OWNER_EMAIL))
+  const otherEmail = 'someone@example.com'
+  await getDatabase()
+    .insert(users)
+    .values({ name: 'someone', email: otherEmail })
+  await insertSampleData(getDatabase(), otherEmail)
+
+  const response = await sendJson(
+    'PATCH',
+    '/api/outings/9',
+    { title: '書きかえ' },
+    Cookie,
+  )
+
+  const titles = await getDatabase()
+    .select({ title: outings.title })
+    .from(outings)
+  expect(response.status).toBe(404)
+  expect(titles).not.toContainEqual({ title: '書きかえ' })
+})
+
+test.each([
+  ['直す項目がない', {}],
+  ['タイトルを空にする', { title: ' ' }],
+])('%s なら、400を返す', async (_, changes) => {
+  const Cookie = await signUpWithPartner()
+
+  const response = await sendJson('PATCH', '/api/outings/1', changes, Cookie)
+
+  expect(response.status).toBe(400)
+})
