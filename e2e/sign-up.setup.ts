@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { fillCredentials } from './fill-credentials.ts'
+import { ownerStatePath } from './owner-state.ts'
 
 test('はじめて使う人が、登録し、相手の呼び名を入れてOverviewを開く', async ({
   page,
@@ -13,4 +14,6 @@ test('はじめて使う人が、登録し、相手の呼び名を入れてOverv
   await page.getByRole('button', { name: 'はじめる' }).click()
 
   await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible()
+
+  await page.context().storageState({ path: ownerStatePath })
 })
