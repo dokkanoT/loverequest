@@ -18,7 +18,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "check": "biome check . && tsc --noEmit && depcruise src",
+    "check": "biome check . && next typegen && tsc --noEmit && depcruise src",
     "format": "biome check --write .",
     "test": "vitest run",
     "test:e2e": "playwright test",
