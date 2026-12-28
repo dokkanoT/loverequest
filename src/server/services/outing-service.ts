@@ -1,4 +1,5 @@
 import { parseOutingSearch } from '@/domain/parse-outing-search'
+import { findOutingRecord } from '@/server/repositories/outing-record-repository'
 import {
   deleteStops,
   findOutingById,
@@ -31,9 +32,10 @@ export async function searchOutings(userId: string, search: string) {
     words,
   })
 
-  return outings.map(({ recordId, ...outing }) => ({
+  return outings.map(({ submittedAt, ...outing }) => ({
     ...outing,
-    isReviewRequired: outing.status === 'merged' && recordId === null,
+    // 下書きのまま忘れても気づけるよう、確定するまで出す。
+    isReviewRequired: outing.status === 'merged' && submittedAt === null,
   }))
 }
 
@@ -43,7 +45,12 @@ export async function getOuting(userId: string, number: number) {
     return null
   }
 
-  return { ...outing, stops: await findStops(userId, outing.id) }
+  const [stops, record] = await Promise.all([
+    findStops(userId, outing.id),
+    findOutingRecord(userId, outing.id),
+  ])
+
+  return { ...outing, stops, record: record ?? null }
 }
 
 // 相手の呼び名がまだ登録されていなければ、何もせずnullを返す。
