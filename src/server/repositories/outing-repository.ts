@@ -46,8 +46,8 @@ export function findOutings(
         area: outings.area,
         isGroup: outings.isGroup,
         budgetYen: outings.budgetYen,
-        recordId: outingRecords.id,
         costYen: outingRecords.costYen,
+        submittedAt: outingRecords.submittedAt,
       })
       .from(outings)
       .leftJoin(outingRecords, eq(outingRecords.outingId, outings.id))

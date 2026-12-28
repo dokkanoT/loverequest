@@ -3,6 +3,7 @@ import { handleError } from '@/server/middleware/handle-error'
 import { requireOwner } from '@/server/middleware/require-owner'
 import { auth } from '@/server/routes/auth'
 import { health } from '@/server/routes/health'
+import { outingRecord } from '@/server/routes/outing-record'
 import { outingStatus } from '@/server/routes/outing-status'
 import { outing } from '@/server/routes/outings'
 import { partners } from '@/server/routes/partners'
@@ -16,6 +17,7 @@ export const app = new Hono()
   .route('/partners', partners)
   .route('/outings', outing)
   .route('/outings', outingStatus)
+  .route('/outings', outingRecord)
 
 app.notFound((c) =>
   c.json(

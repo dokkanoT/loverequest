@@ -32,7 +32,7 @@ app → features → (HTTP) → server/routes → server/services → server/rep
 | `src/domain` | 純粋な計算(DVSSなど)。どの層から使ってもよい | 副作用、他の層のimport |
 
 - 書き込みも読み取りもHonoのAPIを通す。**Server Actionsは使わない。** 入口を1つに保つため。
-- 記録画面の書き込みは、つながっていても必ず `src/offline/outbox.ts` を通す。
+- 記録画面の書き込みは、つながっていても必ず `src/offline/outbox.ts` を通す。段階9で作るまでは、APIに直接送る。
 - 新しく作るものの `id` は画面側で作り、サーバーは同じ `id` の2回目を成功扱いにする。
 - repositoryの関数は必ず第1引数に `userId` を取り、WHEREに入れる。
 
