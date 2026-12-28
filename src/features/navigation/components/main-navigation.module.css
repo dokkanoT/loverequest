@@ -4,6 +4,8 @@
   order: 1;
   position: sticky;
   bottom: 0;
+  /* Safariは、orderで並べ替える前の順で重ねる。付けないと、あとに書いた本文が手前に出る。 */
+  z-index: 1;
   padding-bottom: env(safe-area-inset-bottom);
   background-color: var(--bgColor-muted);
   border-top: var(--borderWidth-thin) solid var(--borderColor-default);
