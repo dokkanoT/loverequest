@@ -142,7 +142,7 @@ export type AppType = typeof routes
 計画をそのまま実績として直す。計画と実績で表を分けないのは、2回書く手間をなくすため。
 
 ### outing_records
-outingsと1対1。行がなければ「review required」。
+outingsと1対1。Mergedのデートで、記録が確定していなければ(行がないか、下書きなら)「review required」。
 
 | 列 | 型 | 備考 |
 | --- | --- | --- |
@@ -199,10 +199,10 @@ outingsと1対1。行がなければ「review required」。
 | GET /overview | ホームに必要なものをまとめて返す |
 | GET, POST /outings | 一覧、作成 |
 | POST /outings/search | 検索。言葉がURLからサーバーの記録に残らないよう、本文で送る |
-| GET, PATCH /outings/:number | 詳細、編集 |
+| GET, PATCH /outings/:number | 詳細、編集。GETは流れと記録も返す。記録がまだなら `record` がnull |
 | PUT /outings/:number/stops | 流れを丸ごと置き換え |
 | POST /outings/:number/merge, /close, /reopen | 状態の変更 |
-| PUT /outings/:number/record | 下書きの保存 |
+| PUT /outings/:number/record | 記録を丸ごと保存。下の決まりのとおり |
 | POST /outings/:number/record/submit | 記録の確定 |
 | POST /outings/:number/commits | 記録中の1行メモ。下の表のとおり振り分ける |
 | POST /partners | 呼び名の登録。初めて開いたときに1回だけ |
@@ -223,6 +223,19 @@ outingsと1対1。行がなければ「review required」。
 
 エラーは `{ error: { code, message } }` にそろえる。思わぬエラーのログには、種類、番号、起きた場所だけを残す。他人のデータは403ではなく404。
 
+### 記録の保存と確定
+
+| デート | 保存 | 確定 |
+| --- | --- | --- |
+| Draft | できる。デート中に書き始められる | 断る。先にMergeする |
+| Merged | できる | できる。先に1回は保存しておく |
+| Closed | 断る | 断る |
+
+- 記録は1つのデートに1つ。2台で書いたら、後から届いたほうを残す。`id` は最初に届いたものを使い続ける。
+- DVSSの6項目に空があっても確定できる。
+- 確定したあとも直せる。下書きには戻らない。
+- もう確定していたら、デートの状態に関係なく、何もせず成功を返す。最初に確定した日時を残す。
+
 ### 1行メモの振り分け
 
 | 選ぶもの | 保存先 |
@@ -240,7 +253,7 @@ outingsと1対1。行がなければ「review required」。
 | URL | 画面 | 要点 |
 | --- | --- | --- |
 | `/login` | ログイン | ログインと、初回の登録。ログインしていなければ、どの画面からもここへ来る |
-| `/` | Overview | 草、未記入の記録、次のデート、Checks |
+| `/` | Overview | 草、確定していない記録、次のデート、Checks |
 | `/pulls` | デート一覧 | Open / Mergedの切り替え、検索 |
 | `/pulls/new` | 作成 | タイトルだけでも作れる |
 | `/pulls/:number` | 詳細 | Description、Commits、Checks、Merge |
@@ -380,7 +393,7 @@ outingsと1対1。行がなければ「review required」。
 
 `GET /api/jobs/reminders` を1日1回、日本時間の夜に呼ぶ。`Authorization: Bearer <CRON_SECRET>` がなければ401。
 
-知らせるもの: 明日のデート、明日の記念日、終わって1日以上たった未記入の記録。
+知らせるもの: 明日のデート、明日の記念日、終わって1日以上たった確定していない記録。
 
 Vercelの無料枠は1日1回までで、指定した時刻から最大1時間ずれる。二重に呼ばれても1回しか送らないよう、`reminder_deliveries` に先に書き込めたときだけ送る。
 
@@ -438,7 +451,7 @@ Playwrightで守る流れ: ログイン → デートを作る → Merge → 記
 4. **記録:** DVSS(テストから書く)、1行メモの振り分け。`id` は最初から画面側で作る
 5. **README・Issues・Checks:** 対策の持ち越し、Denylistとの照合
 6. **引っ越し:** Obsidianのノートを取り込むスクリプト。ノート自体はリポジトリに入れない。**ここから自分で使い始める**
-7. **Overview:** 草、次のデート、未記入の知らせ
+7. **Overview:** 草、次のデート、確定していない記録の知らせ
 8. **写真:** 変換、アップロード、表示
 9. **オフライン:** 最初にSerwistとNext.js 16の組み合わせを小さく試し、動くのを見てからoutboxを作る
 10. **仕上げ:** ホーム画面への追加、通知、パスキー、Settings、書き出し
