@@ -416,7 +416,7 @@ Vercelの無料枠は1日1回までで、指定した時刻から最大1時間�
 ## 14. CI/CD
 
 - **PRごと:** `pnpm check` → Vitest → マイグレーションを空のDBに当てる → Playwright
-- **PRごとの確認用ページ:** Vercelが自動で作る。**本番のDBにはつながない。** 架空のデータを入れたNeonの別ブランチを使う
+- **PRごとの確認用ページ:** 使わない。Vercelが自動で作るが、URLが毎回変わってログインできないため。画面は手元とPlaywrightで確かめる。**本番のDBにはつながない。**
 - **main:** マイグレーション → Vercelが自動で公開
   - マイグレーションはGitHub Actionsの `migrate` ジョブが当てる。接続先は、`main` からしか読めないGitHubのEnvironment `production` に置く
   - VercelのDeployment Checksで `migrate` を必須にし、終わるまで公開を待たせる
