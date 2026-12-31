@@ -1,6 +1,7 @@
 import { calculateDvss } from '@/domain/dvss'
 import { parseOutingSearch } from '@/domain/parse-outing-search'
 import { meetsScoreCondition } from '@/domain/score-condition'
+import { findOutingChecks } from '@/server/repositories/outing-check-repository'
 import { findOutingMemos } from '@/server/repositories/outing-memo-repository'
 import { findOutingRecord } from '@/server/repositories/outing-record-repository'
 import {
@@ -58,13 +59,17 @@ export async function getOuting(userId: string, number: number) {
     return null
   }
 
-  const [stops, memos, record] = await Promise.all([
+  const [stops, memos, record, checks] = await Promise.all([
     findStops(userId, outing.id),
     findOutingMemos(userId, outing.id),
     findOutingRecord(userId, outing.id),
+    findOutingChecks(userId, outing.id, {
+      // 対策は、これからのデートで試すもの。行ってきたデートには出さない。
+      includesCarryovers: outing.status === 'draft',
+    }),
   ])
 
-  return { ...outing, stops, memos, record: record ?? null }
+  return { ...outing, stops, memos, record: record ?? null, checks }
 }
 
 // 相手の呼び名がまだ登録されていなければ、何もせずnullを返す。
