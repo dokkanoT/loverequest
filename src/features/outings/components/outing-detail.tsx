@@ -8,6 +8,7 @@ import { OutingLoader } from '@/features/outings/components/outing-loader'
 import { OutingSchedule } from '@/features/outings/components/outing-schedule'
 import { OutingStateLabel } from '@/features/outings/components/outing-state-label'
 import { OutingStatusActions } from '@/features/outings/components/outing-status-actions'
+import { RecordSummary } from '@/features/outings/components/record-summary'
 import { SectionBox } from '@/features/outings/components/section-box'
 import { StopTimeline } from '@/features/outings/components/stop-timeline'
 import {
@@ -59,6 +60,7 @@ function OutingContent({ outing }: { outing: OutingWithStops }) {
             </LinkButton>
           </Stack>
         </SectionBox>
+        {outing.status !== 'closed' && <RecordSummary outing={outing} />}
         <OutingStatusActions outing={outing} />
       </div>
     </>
