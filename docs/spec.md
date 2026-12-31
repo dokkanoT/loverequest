@@ -218,7 +218,7 @@ outingsと1対1。Mergedのデートで、記録が確定していなければ(�
 | POST /outings/:number/photos | 写真の追加(1枚ずつ) |
 | GET /photos/:id, /photos/:id/thumbnail | 画像を返す。ログイン必須 |
 | DELETE /photos/:id | 写真の削除 |
-| GET, POST, PATCH /ideas/:number? | Issues |
+| GET, POST, PATCH /ideas/:number? | Issues。GETは、閉じたものも返す。PATCHで直せるのは、中身と、閉じているかどうかだけ |
 | POST, PATCH, DELETE /checks/:id? | Checks |
 | GET, PATCH /settings/notifications | 通知の種類ごとのオンとオフ |
 | GET /export | 全データをObsidian形式のMarkdownと写真(zip)で |
