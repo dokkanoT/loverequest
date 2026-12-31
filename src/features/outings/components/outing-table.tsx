@@ -22,6 +22,7 @@ export function OutingTable({
         <span>日にち</span>
         <span>場所</span>
         <span className={styles.yenColumnName}>金額</span>
+        <span className={styles.dvssColumnName}>DVSS</span>
       </div>
       {outings.length > 0 ? (
         <ul className={styles.rows}>

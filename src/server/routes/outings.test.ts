@@ -1,8 +1,9 @@
-import { eq } from 'drizzle-orm'
+import { eq, inArray } from 'drizzle-orm'
 import { beforeEach, expect, test } from 'vitest'
 import { getDatabase } from '@/db/client'
 import { insertSampleData } from '@/db/sample-data'
 import { users } from '@/db/schema/auth'
+import { outingRecords } from '@/db/schema/outing-records'
 import { outingStops } from '@/db/schema/outing-stops'
 import { outings } from '@/db/schema/outings'
 import { app } from '@/server/app'
@@ -12,6 +13,20 @@ import { postJson, sendJson } from '@/testing/send-json'
 import { testVariables } from '@/testing/variables'
 
 const { OWNER_EMAIL } = testVariables
+
+async function changeRecord(
+  number: number,
+  changes: Partial<typeof outingRecords.$inferInsert>,
+) {
+  const outingIds = getDatabase()
+    .select({ id: outings.id })
+    .from(outings)
+    .where(eq(outings.number, number))
+  await getDatabase()
+    .update(outingRecords)
+    .set(changes)
+    .where(inArray(outingRecords.outingId, outingIds))
+}
 
 beforeEach(deleteEverything)
 
@@ -25,6 +40,38 @@ test('GET /api/outings は、自分のデートの一覧を返す', async () => 
   expect(response.status).toBe(200)
   expect(outings).toHaveLength(6)
   expect(outings[0]).toMatchObject({ number: 10, title: '陶芸体験' })
+})
+
+test('GET /api/outings は、確定した記録の点数だけを返す', async () => {
+  const Cookie = readCookie(await signUp(OWNER_EMAIL))
+  await insertSampleData(getDatabase(), OWNER_EMAIL)
+  // #1 は6項目が埋まったまま下書きに戻し、#3 は確定したまま1項目だけを空にする。
+  await changeRecord(1, { submittedAt: null })
+  await changeRecord(3, { talk: null })
+
+  const response = await app.request('/api/outings', { headers: { Cookie } })
+  const { outings } = await response.json()
+
+  expect(
+    outings.map(({ number, dvss }: { number: number; dvss: object }) => [
+      number,
+      dvss,
+    ]),
+  ).toEqual([
+    [10, null],
+    [9, null],
+    [7, null],
+    [
+      4,
+      {
+        score: 9,
+        severity: 'Critical',
+        vector: 'DVSS:1.0/F:H/T:H/C:L/N:H/K:H/I:N',
+      },
+    ],
+    [3, null],
+    [1, null],
+  ])
 })
 
 test('GET /api/outings は、ほかの人のデートを返さない', async () => {

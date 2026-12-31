@@ -1,9 +1,8 @@
+import { dvssItems, dvssLevels } from '@/domain/dvss'
 import { ChoiceButton } from '@/features/outings/components/choice-button'
-import { dvssItems } from '@/features/outings/dvss-items'
+import { dvssItemLabels } from '@/features/outings/dvss-items'
 import type { EditableRecord } from '@/features/outings/editable-record'
 import styles from './dvss-fields.module.css'
-
-const levels = ['N', 'L', 'H'] as const
 
 type DvssFieldsProps = {
   record: EditableRecord
@@ -13,29 +12,33 @@ type DvssFieldsProps = {
 export function DvssFields({ record, onChange }: DvssFieldsProps) {
   return (
     <div className={styles.items}>
-      {dvssItems.map(({ name, letter, label, ...levelLabels }) => (
-        <div key={name} className={styles.item}>
-          <span>
-            <span className={styles.letter}>{letter}</span> {label}
-          </span>
-          {levels.map((level) => (
-            <ChoiceButton
-              key={level}
-              aria-label={`${label} ${levelLabels[level]}`}
-              isSelected={record[name] === level}
-              // 選んだものをもう一度押すと、まだ決めていない状態に戻る。
-              onClick={() =>
-                onChange({
-                  ...record,
-                  [name]: record[name] === level ? null : level,
-                })
-              }
-            >
-              {levelLabels[level]}
-            </ChoiceButton>
-          ))}
-        </div>
-      ))}
+      {dvssItems.map(({ name, letter }) => {
+        const labels = dvssItemLabels[name]
+
+        return (
+          <div key={name} className={styles.item}>
+            <span>
+              <span className={styles.letter}>{letter}</span> {labels.label}
+            </span>
+            {dvssLevels.map((level) => (
+              <ChoiceButton
+                key={level}
+                aria-label={`${labels.label} ${labels[level]}`}
+                isSelected={record[name] === level}
+                // 選んだものをもう一度押すと、まだ決めていない状態に戻る。
+                onClick={() =>
+                  onChange({
+                    ...record,
+                    [name]: record[name] === level ? null : level,
+                  })
+                }
+              >
+                {labels[level]}
+              </ChoiceButton>
+            ))}
+          </div>
+        )
+      })}
     </div>
   )
 }

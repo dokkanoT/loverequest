@@ -1,7 +1,7 @@
 .row {
   position: relative;
   display: grid;
-  grid-template-columns: var(--base-size-16) 1fr;
+  grid-template-columns: var(--base-size-16) 1fr auto;
   column-gap: var(--base-size-8);
   row-gap: var(--base-size-4);
   align-items: center;
@@ -26,6 +26,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--base-size-4) var(--base-size-8);
+  overflow-wrap: anywhere;
 }
 
 .link {
@@ -42,7 +43,7 @@
 }
 
 .details {
-  grid-column: 2;
+  grid-column: 2 / 4;
   color: var(--fgColor-muted);
   font-size: var(--text-body-size-small);
 }
@@ -59,7 +60,7 @@
 /* 広い画面では、同じ中身を表の形に並べ替える。 */
 @media (min-width: 1012px) {
   .row {
-    grid-template-columns: var(--base-size-16) 5fr 2fr 2fr 1fr;
+    grid-template-columns: var(--base-size-16) 10fr 4fr 4fr 3fr 3fr;
   }
 
   .details {
@@ -83,6 +84,11 @@
   .yen {
     grid-area: 1 / 5 / 3;
     text-align: right;
+  }
+
+  .dvss {
+    grid-area: 1 / 6 / 3;
+    padding-left: var(--base-size-16);
   }
 
   .heldOn,
