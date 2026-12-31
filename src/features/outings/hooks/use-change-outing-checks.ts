@@ -93,3 +93,16 @@ export function useEditOutingCheck(outingNumber: number) {
     onSettled: () => refetchOutings(queryClient),
   })
 }
+
+export function useRemoveOutingCheck(outingNumber: number, id: string) {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: () => parseResponse(checkEndpoint.$delete({ param: { id } })),
+    onSuccess: () =>
+      updateCachedChecks(queryClient, outingNumber, (checks) =>
+        checks.filter((check) => check.id !== id),
+      ),
+    onSettled: () => refetchOutings(queryClient),
+  })
+}

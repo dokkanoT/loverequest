@@ -52,6 +52,7 @@ export function OutingChecks({ outing }: { outing: OutingWithStops }) {
               <OutingCheckRow
                 key={check.id}
                 check={check}
+                outingNumber={number}
                 isDisabled={edit.isPending}
                 onToggle={() => changeCompletion(check, !check.completedAt)}
               />

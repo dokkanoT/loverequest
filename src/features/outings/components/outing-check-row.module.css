@@ -3,6 +3,13 @@
   border-bottom: var(--borderWidth-thin) solid var(--borderColor-muted);
 }
 
+.closedRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--base-size-8);
+}
+
 .check {
   display: flex;
   align-items: center;
