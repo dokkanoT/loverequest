@@ -30,6 +30,7 @@
 | Closed | 中止 | 同上 |
 | Commits | 当日の流れ | `outing_stop` |
 | Postmortem | デートの記録 | `outing_record` |
+| コミットする | 記録中に残す1行メモ。種類ごとに別の表へ入る | `outing_memo`(表はない) |
 | DVSS | デートのスコア | `src/domain/dvss.ts` |
 | README.md | 相手のページ | `partner`, `partner_fact` |
 | Allowlist / Denylist / Changelog / TODO | 好き / 苦手 / 近況と気づき / まだ知らないこと | `kind: 'like' \| 'dislike' \| 'note' \| 'unknown'` |
@@ -156,6 +157,8 @@ outingsと1対1。Mergedのデートで、記録が確定していなければ(�
 ### partner_facts
 `partner_id`, `kind`, `content`, `learned_on date null`, `source_outing_id null`
 
+`learned_on` は、元のデートがない項目だけに入れる。元のデートがあれば、そのデートの日にちを見る。あとで日にちを直しても、ずれないようにするため。
+
 「まだ知らないこと」がわかったら、`kind` を変えて `content` を書き直す。
 
 ### outing_checks
@@ -199,7 +202,7 @@ outingsと1対1。Mergedのデートで、記録が確定していなければ(�
 | GET /overview | ホームに必要なものをまとめて返す |
 | GET, POST /outings | 一覧、作成 |
 | POST /outings/search | 検索。言葉がURLからサーバーの記録に残らないよう、本文で送る |
-| GET, PATCH /outings/:number | 詳細、編集。GETは流れと記録も返す。記録がまだなら `record` がnull |
+| GET, PATCH /outings/:number | 詳細、編集。GETは流れ、1行メモ、記録も返す。記録がまだなら `record` がnull |
 | PUT /outings/:number/stops | 流れを丸ごと置き換え |
 | POST /outings/:number/merge, /close, /reopen | 状態の変更 |
 | PUT /outings/:number/record | 記録を丸ごと保存。下の決まりのとおり |
@@ -244,7 +247,8 @@ outingsと1対1。Mergedのデートで、記録が確定していなければ(�
 | 話したい / 行きたい | `ideas`(topic / place) |
 | 次の対策 | `outing_checks`(carryover) |
 
-どれも `source_outing_id` に元のデートを残す。
+- どれも `source_outing_id` に元のデートを残す。
+- 計画中でも、中止したデートでも足せる。デート中に書けるようにし、中止になったときに分かったことも残せるようにするため。
 
 ## 7. 画面
 
