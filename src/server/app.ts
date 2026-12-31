@@ -3,6 +3,7 @@ import { handleError } from '@/server/middleware/handle-error'
 import { requireOwner } from '@/server/middleware/require-owner'
 import { auth } from '@/server/routes/auth'
 import { health } from '@/server/routes/health'
+import { ideas } from '@/server/routes/ideas'
 import { outingMemos } from '@/server/routes/outing-memos'
 import { outingRecord } from '@/server/routes/outing-record'
 import { outingStatus } from '@/server/routes/outing-status'
@@ -18,6 +19,7 @@ export const app = new Hono()
   .use(requireOwner)
   .route('/partners', partners)
   .route('/facts', partnerFacts)
+  .route('/ideas', ideas)
   .route('/outings', outing)
   .route('/outings', outingStatus)
   .route('/outings', outingRecord)
