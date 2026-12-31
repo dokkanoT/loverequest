@@ -12,6 +12,8 @@ type OutingMemoKind = FactKind | IdeaKind | 'carryover'
 
 export type OutingMemo = { id: string; kind: OutingMemoKind; content: string }
 
+type MemoSource = { partnerId: string; sourceOutingId: string }
+
 // 1行メモは3つの表に分かれて入る。書いた順に並べるため、まとめて読む。
 export function findOutingMemos(
   userId: string,
@@ -59,4 +61,35 @@ export function findOutingMemos(
     )
 
   return unionAll(facts, foundIdeas, carryovers).orderBy(sql`created_at`)
+}
+
+export async function insertPartnerFact(
+  userId: string,
+  fact: MemoSource & { id: string; kind: FactKind; content: string },
+  transaction: Transaction,
+) {
+  await transaction.insert(partnerFacts).values({ ...fact, userId })
+}
+
+export async function insertIdea(
+  userId: string,
+  idea: MemoSource & {
+    id: string
+    kind: IdeaKind
+    content: string
+    number: number
+  },
+  transaction: Transaction,
+) {
+  await transaction.insert(ideas).values({ ...idea, userId })
+}
+
+export async function insertCarryover(
+  userId: string,
+  carryover: MemoSource & { id: string; content: string },
+  transaction: Transaction,
+) {
+  await transaction
+    .insert(outingChecks)
+    .values({ ...carryover, userId, kind: 'carryover' })
 }
