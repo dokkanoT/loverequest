@@ -4,6 +4,7 @@ import { PencilIcon } from '@primer/octicons-react'
 import { Heading, LinkButton, Stack } from '@primer/react'
 import Link from 'next/link'
 import { BackLink } from '@/features/outings/components/back-link'
+import { DenylistWarning } from '@/features/outings/components/denylist-warning'
 import { OutingChecks } from '@/features/outings/components/outing-checks'
 import { OutingLoader } from '@/features/outings/components/outing-loader'
 import { OutingSchedule } from '@/features/outings/components/outing-schedule'
@@ -51,6 +52,7 @@ function OutingContent({ outing }: { outing: OutingWithStops }) {
         </SectionBox>
         <SectionBox title="Commits" note={`流れ・${outing.stops.length}件`}>
           <Stack>
+            <DenylistWarning deniedWords={outing.deniedWords} />
             <StopTimeline stops={outing.stops} />
             <LinkButton
               as={Link}
