@@ -1,0 +1,35 @@
+.row {
+  display: grid;
+  grid-template-columns: var(--base-size-16) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--base-size-8);
+  padding: var(--base-size-12) var(--base-size-16);
+  border-top: var(--borderWidth-thin) solid var(--borderColor-default);
+}
+
+.openIcon {
+  color: var(--fgColor-open);
+}
+
+.closedIcon {
+  color: var(--fgColor-done);
+}
+
+.idea {
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+}
+
+.content {
+  font-weight: var(--base-text-weight-semibold);
+}
+
+.details {
+  color: var(--fgColor-muted);
+  font-size: var(--text-body-size-small);
+}
+
+.error {
+  grid-column: 1 / -1;
+}
