@@ -54,6 +54,7 @@ export function IdeaBrowser() {
             key={ideaKind.kind}
             ideaKind={ideaKind}
             ideas={shownIdeas.filter(({ kind }) => kind === ideaKind.kind)}
+            isAddable={!isShowingClosed}
           />
         ))}
       </div>

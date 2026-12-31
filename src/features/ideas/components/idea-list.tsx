@@ -1,13 +1,14 @@
 import { Heading, Label } from '@primer/react'
 import { useId } from 'react'
+import { AddIdeaForm } from '@/features/ideas/components/add-idea-form'
 import { IdeaRow } from '@/features/ideas/components/idea-row'
 import type { Idea } from '@/features/ideas/hooks/use-ideas'
 import type { IdeaKind } from '@/features/ideas/idea-kinds'
 import styles from './idea-list.module.css'
 
-type IdeaListProps = { ideaKind: IdeaKind; ideas: Idea[] }
+type IdeaListProps = { ideaKind: IdeaKind; ideas: Idea[]; isAddable: boolean }
 
-export function IdeaList({ ideaKind, ideas }: IdeaListProps) {
+export function IdeaList({ ideaKind, ideas, isAddable }: IdeaListProps) {
   const headingId = useId()
 
   return (
@@ -27,6 +28,11 @@ export function IdeaList({ ideaKind, ideas }: IdeaListProps) {
         </ul>
       ) : (
         <p className={styles.empty}>ありません</p>
+      )}
+      {isAddable && (
+        <div className={styles.footer}>
+          <AddIdeaForm ideaKind={ideaKind} />
+        </div>
       )}
     </section>
   )
