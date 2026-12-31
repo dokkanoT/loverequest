@@ -2,10 +2,10 @@ import {
   findOutingMemos,
   insertCarryover,
   insertIdea,
-  insertPartnerFact,
   type OutingMemo,
 } from '@/server/repositories/outing-memo-repository'
 import { lockOuting } from '@/server/repositories/outing-repository'
+import { insertPartnerFact } from '@/server/repositories/partner-fact-repository'
 import {
   lockPartner,
   updateNextNumber,
