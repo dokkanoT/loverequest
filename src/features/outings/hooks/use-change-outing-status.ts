@@ -59,6 +59,8 @@ export function useChangeOutingStatus(number: number) {
     // 断られたときも、別の端末で先に変えたことがあるので読み直す。圏外だと終わらないので、待たない。
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['outings'] })
+      // Mergeすると、入れておいた行きたい場所が閉じる。
+      queryClient.invalidateQueries({ queryKey: ['ideas'] })
     },
   })
 }

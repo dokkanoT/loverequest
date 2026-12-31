@@ -6,7 +6,7 @@
 }
 
 .row,
-.editingRow {
+.openedRow {
   padding: var(--base-size-12) var(--base-size-16);
   border-top: var(--borderWidth-thin) solid var(--borderColor-default);
 }
@@ -27,11 +27,6 @@
 
 .content {
   font-weight: var(--base-text-weight-semibold);
-}
-
-.details {
-  color: var(--fgColor-muted);
-  font-size: var(--text-body-size-small);
 }
 
 /* スマホでは中身の幅が足りなくなるので、ボタンを下の行に置く。 */
