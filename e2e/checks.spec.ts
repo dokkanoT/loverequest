@@ -41,17 +41,25 @@ test('記録に残した対策が次のデートに出て、終わらせても�
   ).not.toBeChecked()
 })
 
-test('やることを足し、終わらせても、済んだ印が付いて残る', async ({ page }, {
-  project,
-}) => {
+test('やることを足し、直し、終わらせ、消す', async ({ page }, { project }) => {
   const todo = `店を予約する(${project.name})`
+  const editedTodo = `窓ぎわの席を予約する(${project.name})`
 
   await createDraft(page, `港の食堂(${project.name})`)
   await page.getByLabel('やることを足す').fill(todo)
   await page.getByRole('button', { name: 'Add' }).click()
-  await page.getByRole('checkbox', { name: todo }).click()
-  await expect(page.getByRole('checkbox', { name: todo })).toBeChecked()
+  await expect(page.getByRole('checkbox', { name: todo })).toBeVisible()
 
+  await page.getByRole('button', { name: `編集: ${todo}` }).click()
+  await page.getByLabel(/^内容/).fill(editedTodo)
+  await page.getByRole('button', { name: '保存' }).click()
+  await page.getByRole('checkbox', { name: editedTodo }).click()
+  await expect(page.getByRole('checkbox', { name: editedTodo })).toBeChecked()
   await page.reload()
-  await expect(page.getByRole('checkbox', { name: todo })).toBeChecked()
+  await expect(page.getByRole('checkbox', { name: editedTodo })).toBeChecked()
+
+  await page.getByRole('button', { name: `編集: ${editedTodo}` }).click()
+  await page.getByRole('button', { name: '削除' }).click()
+  await page.getByRole('button', { name: '削除する' }).click()
+  await expect(page.getByRole('checkbox', { name: editedTodo })).toHaveCount(0)
 })
