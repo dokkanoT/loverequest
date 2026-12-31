@@ -26,6 +26,11 @@ export function OutingChecks({ outing }: { outing: OutingWithStops }) {
   const pendingCount = checks.filter((check) => !check.completedAt).length
 
   function changeCompletion(check: OutingCheck, isCompleted: boolean) {
+    // 送っている間もボタンは無効にしない。無効にすると、キーボードの位置が失われる。
+    if (edit.isPending) {
+      return
+    }
+
     edit.mutate(
       { check, changes: { isCompleted } },
       {
@@ -53,7 +58,6 @@ export function OutingChecks({ outing }: { outing: OutingWithStops }) {
                 key={check.id}
                 check={check}
                 outingNumber={number}
-                isDisabled={edit.isPending}
                 onToggle={() => changeCompletion(check, !check.completedAt)}
               />
             ))}
@@ -65,7 +69,6 @@ export function OutingChecks({ outing }: { outing: OutingWithStops }) {
               <span>「{completedCarryover.content}」を終わりにしました</span>
               <Button
                 className={formControlStyles.control}
-                disabled={edit.isPending}
                 onClick={() => changeCompletion(completedCarryover, false)}
               >
                 元に戻す

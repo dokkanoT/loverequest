@@ -8,7 +8,6 @@ import styles from './outing-check-row.module.css'
 type OutingCheckRowProps = {
   check: OutingCheck
   outingNumber: number
-  isDisabled: boolean
   onToggle: () => void
 }
 
@@ -25,7 +24,6 @@ function describeOrigin({ kind, sourceOutingNumber }: OutingCheck) {
 export function OutingCheckRow({
   check,
   outingNumber,
-  isDisabled,
   onToggle,
 }: OutingCheckRowProps) {
   const [isEditing, setIsEditing] = useState(false)
@@ -52,7 +50,6 @@ export function OutingCheckRow({
         <Checkbox
           id={checkboxId}
           checked={check.completedAt !== null}
-          disabled={isDisabled}
           onChange={onToggle}
         />
         <span className={styles.text}>
