@@ -1,0 +1,10 @@
+/* 3つ並べてもスマホの幅に収まるよう、左右の余白を詰める。 */
+.choice.choice {
+  padding-inline: var(--base-size-4);
+}
+
+.choice.choice[aria-pressed="true"] {
+  color: var(--fgColor-accent);
+  background-color: var(--bgColor-accent-muted);
+  border-color: var(--borderColor-accent-emphasis);
+}

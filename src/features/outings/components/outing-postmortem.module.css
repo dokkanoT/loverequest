@@ -1,0 +1,17 @@
+.title {
+  overflow-wrap: anywhere;
+}
+
+.muted {
+  color: var(--fgColor-muted);
+  font-weight: var(--base-text-weight-normal);
+}
+
+.sections {
+  display: grid;
+  gap: var(--base-size-16);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}

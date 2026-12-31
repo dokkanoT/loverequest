@@ -1,0 +1,74 @@
+'use client'
+
+import { Banner, Heading, Stack, Text } from '@primer/react'
+import { useRouter } from 'next/navigation'
+import { formatHeldOn } from '@/domain/format-held-on'
+import { BackLink } from '@/features/outings/components/back-link'
+import { OutingLoader } from '@/features/outings/components/outing-loader'
+import { OutingRecordForm } from '@/features/outings/components/outing-record-form'
+import { OutingStateLabel } from '@/features/outings/components/outing-state-label'
+import {
+  type OutingWithStops,
+  useOutingToEdit,
+} from '@/features/outings/hooks/use-outing'
+import {
+  type RecordToSave,
+  useSaveOutingRecord,
+} from '@/features/outings/hooks/use-save-outing-record'
+import styles from './outing-postmortem.module.css'
+
+function PostmortemContent({ outing }: { outing: OutingWithStops }) {
+  const { mutate, isPending, error } = useSaveOutingRecord(outing.number)
+  const router = useRouter()
+
+  function handleSave(recordToSave: RecordToSave) {
+    mutate(recordToSave, {
+      // ここに書くと、保存を待つ間に別の画面へ移ったときは呼ばれず、引き戻さない。
+      onSuccess: () => router.replace(`/pulls/${outing.number}`),
+    })
+  }
+
+  return (
+    <>
+      <Heading as="h1" variant="large" className={styles.title}>
+        Postmortem: {outing.title}{' '}
+        <span className={styles.muted}>#{outing.number}</span>
+      </Heading>
+      <Stack direction="horizontal" gap="condensed" align="center">
+        <OutingStateLabel outingStatus={outing.status} />
+        <Text className={styles.muted}>
+          {outing.heldOn ? formatHeldOn(outing.heldOn) : '日にち未定'}
+        </Text>
+      </Stack>
+      {outing.status === 'closed' ? (
+        <Banner
+          variant="warning"
+          title="中止したデートです。記録を書くには、先にReopenしてください"
+        />
+      ) : (
+        // 保存を待つ間に書き足したものは送られず、消えてしまう。終わるまで、全部を書けなくする。
+        <fieldset className={styles.sections} disabled={isPending}>
+          <OutingRecordForm
+            outing={outing}
+            isPending={isPending}
+            error={error}
+            onSubmit={handleSave}
+          />
+        </fieldset>
+      )}
+    </>
+  )
+}
+
+export function OutingPostmortem({ number }: { number: string }) {
+  const { data, error } = useOutingToEdit(number)
+
+  return (
+    <Stack>
+      <BackLink href={`/pulls/${number}`}>#{number}</BackLink>
+      <OutingLoader outing={data} error={error}>
+        {(outing) => <PostmortemContent outing={outing} />}
+      </OutingLoader>
+    </Stack>
+  )
+}
