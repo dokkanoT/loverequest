@@ -1,4 +1,4 @@
-import { and, desc, eq, ilike, inArray, or } from 'drizzle-orm'
+import { and, desc, eq, ilike, inArray, or, sql } from 'drizzle-orm'
 import { getDatabase } from '@/db/client'
 import { outingRecords } from '@/db/schema/outing-records'
 import { outingStops } from '@/db/schema/outing-stops'
@@ -98,8 +98,12 @@ export async function findOutingByNumber(userId: string, number: number) {
   return outing
 }
 
-export function findStops(userId: string, outingId: string) {
-  return getDatabase()
+export function findStops(
+  userId: string,
+  outingId: string,
+  database: Transaction | ReturnType<typeof getDatabase> = getDatabase(),
+) {
+  return database
     .select({
       id: outingStops.id,
       timeLabel: outingStops.timeLabel,
@@ -204,4 +208,24 @@ export async function insertStops(
     .values(
       stops.map((stop, position) => ({ ...stop, userId, outingId, position })),
     )
+}
+
+export async function insertLastStop(
+  userId: string,
+  outingId: string,
+  stop: NewStop,
+  transaction: Transaction,
+) {
+  const [last] = await transaction
+    .select({
+      position: sql<number>`coalesce(max(${outingStops.position}), 0)`,
+    })
+    .from(outingStops)
+    .where(
+      and(eq(outingStops.userId, userId), eq(outingStops.outingId, outingId)),
+    )
+
+  await transaction
+    .insert(outingStops)
+    .values({ ...stop, userId, outingId, position: (last?.position ?? 0) + 1 })
 }

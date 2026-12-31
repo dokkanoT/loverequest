@@ -3,6 +3,7 @@ import {
   updateOutingStatus,
 } from '@/server/repositories/outing-repository'
 import { runInTransaction } from '@/server/repositories/run-in-transaction'
+import { closeVisitedIdeas } from '@/server/services/outing-idea-service'
 
 // 同じボタンを2回押したときや、送り直したときは、もう変わっているので、何もせず成功にする。
 
@@ -45,6 +46,7 @@ export function mergeOuting(
       { status: 'merged', heldOn },
       transaction,
     )
+    await closeVisitedIdeas(userId, outing.id, transaction)
     return 'changed'
   })
 }

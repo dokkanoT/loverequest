@@ -79,7 +79,11 @@ test('閉じたものも含めて新しい順に返す。元のデートと、�
       kind: 'place',
       closedAt: expect.any(String),
       sourceOuting: { number: 1, title: '水族館でペンギンを見る' },
-      usedOuting: { number: 4, title: 'プラネタリウムと夜ごはん' },
+      usedOuting: {
+        number: 4,
+        title: 'プラネタリウムと夜ごはん',
+        status: 'merged',
+      },
     },
   ])
 })
