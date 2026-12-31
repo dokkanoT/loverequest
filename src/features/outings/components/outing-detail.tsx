@@ -60,7 +60,7 @@ function OutingContent({ outing }: { outing: OutingWithStops }) {
             </LinkButton>
           </Stack>
         </SectionBox>
-        {outing.status !== 'closed' && <RecordSummary outing={outing} />}
+        <RecordSummary outing={outing} />
         <OutingStatusActions outing={outing} />
       </div>
     </>

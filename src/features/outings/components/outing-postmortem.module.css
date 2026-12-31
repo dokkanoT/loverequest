@@ -15,3 +15,11 @@
   padding: 0;
   border: 0;
 }
+
+/* 左に1行メモと所感、右にDVSSと送信。スマホで縦に並ぶ順番のまま、2つずつ折り返す。 */
+@media (min-width: 1012px) {
+  .sections {
+    grid-template-columns: minmax(0, 1fr) var(--overlay-width-small);
+    gap: var(--base-size-24);
+  }
+}
