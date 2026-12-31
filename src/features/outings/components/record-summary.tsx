@@ -4,7 +4,10 @@ import { SectionBox } from '@/features/outings/components/section-box'
 import type { OutingWithStops } from '@/features/outings/hooks/use-outing'
 import formControlStyles from '@/shared/form-control.module.css'
 
-function describeRecord({ record }: OutingWithStops) {
+function describeRecord({ status, record, memos }: OutingWithStops) {
+  if (status === 'closed') {
+    return { note: `1行メモ・${memos.length}件`, action: '1行メモを書く' }
+  }
   if (!record) {
     return { note: '記録・まだ', action: '記録を書く' }
   }
