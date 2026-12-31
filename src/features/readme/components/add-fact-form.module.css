@@ -1,0 +1,11 @@
+.form {
+  display: grid;
+  gap: var(--base-size-8);
+  margin-top: var(--base-size-16);
+}
+
+.inputRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--base-size-8);
+}

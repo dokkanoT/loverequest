@@ -1,0 +1,15 @@
+.form {
+  padding: var(--base-size-16);
+  background-color: var(--bgColor-muted);
+  border-radius: var(--borderRadius-medium);
+}
+
+.kinds {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--base-size-8);
+}
+
+.muted {
+  color: var(--fgColor-muted);
+}
