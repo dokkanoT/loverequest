@@ -1,6 +1,5 @@
 import { Banner, Button, FormControl, Stack, TextInput } from '@primer/react'
 import type { SubmitEvent } from 'react'
-import { ChoiceButton } from '@/features/outings/components/choice-button'
 import { SectionBox } from '@/features/outings/components/section-box'
 import { useAddOutingMemo } from '@/features/outings/hooks/use-add-outing-memo'
 import type { OutingMemo } from '@/features/outings/hooks/use-outing'
@@ -9,6 +8,7 @@ import {
   memoKinds,
   type NewMemo,
 } from '@/features/outings/outing-memo-kinds'
+import { ChoiceButton } from '@/shared/choice-button'
 import { describeRequestError } from '@/shared/describe-request-error'
 import formControlStyles from '@/shared/form-control.module.css'
 import styles from './outing-memo-box.module.css'
