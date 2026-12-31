@@ -159,16 +159,20 @@ outingsと1対1。Mergedのデートで、記録が確定していなければ(�
 
 `learned_on` は、元のデートがない項目だけに入れる。元のデートがあれば、そのデートの日にちを見る。あとで日にちを直しても、ずれないようにするため。
 
-「まだ知らないこと」がわかったら、`kind` を変えて `content` を書き直す。
+「まだ知らないこと」がわかったら、`kind` を変えて `content` を書き直す。逆に、わかったことを「まだ知らないこと」には戻せない。1行メモで残したものが、元のデートの一覧から消えないようにするため。
+
+日にちの新しい順に並べる。日にちがない項目は最後に置く。
 
 ### outing_checks
 `partner_id`, `content`, `kind: 'carryover' | 'todo'`, `outing_id null`, `source_outing_id null`, `completed_at null`
 
-- `carryover`(対策): `outing_id` は空。終わるまで、次のデートに出続ける。
+- `carryover`(対策): `outing_id` は空。終わるまで、計画中のデート全部に出る。2つ並行して計画していても見落とさないため。行ってきたデートには出さない。
 - `todo`(やること): `outing_id` 必須。そのデートだけに出る。
 
 ### ideas
 `partner_id`, `number`, `kind: 'place' | 'topic'`, `content`, `source_outing_id null`, `used_outing_id null`, `closed_at null`
+
+`used_outing_id` は、「PRに入れる」で入れたデート。行きたい場所だけに入る。
 
 ### photos
 | 列 | 型 | 備考 |
@@ -209,7 +213,7 @@ outingsと1対1。Mergedのデートで、記録が確定していなければ(�
 | POST /outings/:number/record/submit | 記録の確定 |
 | POST /outings/:number/commits | 記録中の1行メモ。下の表のとおり振り分ける |
 | POST /partners | 呼び名の登録。初めて開いたときに1回だけ |
-| GET, PATCH /partners/current | README。GETは、呼び名が登録済みかを確かめるのにも使う。まだなら `partner` がnull |
+| GET, PATCH /partners/current | README。GETは項目も返す。呼び名が登録済みかを確かめるのにも使い、まだなら `partner` がnull |
 | POST, PATCH, DELETE /facts/:id? | READMEの項目 |
 | POST /outings/:number/photos | 写真の追加(1枚ずつ) |
 | GET /photos/:id, /photos/:id/thumbnail | 画像を返す。ログイン必須 |
@@ -292,6 +296,8 @@ outingsと1対1。Mergedのデートで、記録が確定していなければ(�
 - 検索は `is:open` `is:merged` `is:draft` `is:closed` `score:>=7.0` と、ふつうの言葉。言葉はタイトル、場所、メモ、所感から探す。
 - `score:` には `>=` `>` `<=` `<` が使える。記号がなければ、同じ点数だけを探す。2つ書けば範囲になる。確定した記録の点数だけを見る。読めない書き方は、ふつうの言葉として探す。
 - Checksが残っていてもMergeはできる。
+- 「PRに入れる」は、計画中のデートを選び、流れの最後に場所として足す。入れただけではIssueを閉じず、Mergeしたときに閉じる。中止になっても、行きたい場所が一覧に残るようにするため。
+- 話したいことは「PRに入れる」の対象にしない。話したらCloseする。流れは場所の並びで、話題はどのデートで話してもよいため。
 - **草の濃さ:** デートなし0、記録なし・None・Low 1、Medium 2、High 3、Critical 4。同じ日に複数あれば濃いほう。
 - **Denylistとの照合:** 苦手な言葉が「流れ」の文字に含まれるかだけを見る。含まれたら黄色で知らせる。「カレーにはパクチーが入る」のような推測はしない。
 
