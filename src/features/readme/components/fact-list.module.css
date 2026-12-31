@@ -27,3 +27,7 @@
 .wrappedItems {
   flex-wrap: wrap;
 }
+
+.form {
+  margin-top: var(--base-size-16);
+}
