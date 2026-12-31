@@ -1,0 +1,18 @@
+.checks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.undo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--base-size-8);
+  overflow-wrap: anywhere;
+}
+
+/* 知らせがないときに、上下の間隔だけが残らないようにする。 */
+.undo:empty {
+  position: absolute;
+}

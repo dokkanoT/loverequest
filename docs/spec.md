@@ -167,7 +167,8 @@ outingsと1対1。Mergedのデートで、記録が確定していなければ(�
 `partner_id`, `content`, `kind: 'carryover' | 'todo'`, `outing_id null`, `source_outing_id null`, `completed_at null`
 
 - `carryover`(対策): `outing_id` は空。終わるまで、計画中のデート全部に出る。2つ並行して計画していても見落とさないため。行ってきたデートには出さない。
-- `todo`(やること): `outing_id` 必須。そのデートだけに出る。
+- `todo`(やること): `outing_id` 必須。そのデートだけに出る。終わっても、済んだ印を付けて残す。
+- 対策は記録中の1行メモから増える。`POST /checks` で足せるのは、やることだけ。
 
 ### ideas
 `partner_id`, `number`, `kind: 'place' | 'topic'`, `content`, `source_outing_id null`, `used_outing_id null`, `closed_at null`
@@ -206,7 +207,7 @@ outingsと1対1。Mergedのデートで、記録が確定していなければ(�
 | GET /overview | ホームに必要なものをまとめて返す |
 | GET, POST /outings | 一覧、作成 |
 | POST /outings/search | 検索。言葉がURLからサーバーの記録に残らないよう、本文で送る |
-| GET, PATCH /outings/:number | 詳細、編集。GETは流れ、1行メモ、記録も返す。記録がまだなら `record` がnull |
+| GET, PATCH /outings/:number | 詳細、編集。GETは流れ、1行メモ、記録、Checks、流れに含まれる苦手な言葉も返す。記録がまだなら `record` がnull |
 | PUT /outings/:number/stops | 流れを丸ごと置き換え |
 | POST /outings/:number/ideas | 「PRに入れる」。行きたい場所を、流れの最後に足す |
 | POST /outings/:number/merge, /close, /reopen | 状態の変更 |
@@ -220,7 +221,7 @@ outingsと1対1。Mergedのデートで、記録が確定していなければ(�
 | GET /photos/:id, /photos/:id/thumbnail | 画像を返す。ログイン必須 |
 | DELETE /photos/:id | 写真の削除 |
 | GET, POST, PATCH /ideas/:number? | Issues。GETは、閉じたものも返す。PATCHで直せるのは、中身と、閉じているかどうかだけ |
-| POST, PATCH, DELETE /checks/:id? | Checks |
+| POST, PATCH, DELETE /checks/:id? | Checks。読むのは `GET /outings/:number` から。PATCHで直せるのは、中身と、終わったかどうかだけ |
 | GET, PATCH /settings/notifications | 通知の種類ごとのオンとオフ |
 | GET /export | 全データをObsidian形式のMarkdownと写真(zip)で |
 | GET /jobs/reminders | 通知の送信。冪等にする |
@@ -301,7 +302,7 @@ outingsと1対1。Mergedのデートで、記録が確定していなければ(�
 - Mergeで閉じるのは、流れにその場所の名前が残っているものだけ。計画の途中で外した場所を、行ったことにしないため。
 - 話したいことは「PRに入れる」の対象にしない。話したらCloseする。流れは場所の並びで、話題はどのデートで話してもよいため。
 - **草の濃さ:** デートなし0、記録なし・None・Low 1、Medium 2、High 3、Critical 4。同じ日に複数あれば濃いほう。
-- **Denylistとの照合:** 苦手な言葉が「流れ」の文字に含まれるかだけを見る。含まれたら黄色で知らせる。「カレーにはパクチーが入る」のような推測はしない。
+- **Denylistとの照合:** 苦手な言葉が「流れ」の文字に含まれるかだけを見る。含まれたら黄色で知らせる。「カレーにはパクチーが入る」のような推測はしない。「パクチー抜き」も、頼み忘れないように知らせる。知らせるのは計画中のデートだけ。
 
 ## 8. DVSS 1.0(Date Vibe Scoring System)
 

@@ -37,7 +37,7 @@ export const memoKinds = [
     kind: 'carryover',
     label: '次の対策',
     tag: 'fix',
-    destination: '次のデートの Checks',
+    destination: '計画中のデートの Checks',
   },
 ] as const
 

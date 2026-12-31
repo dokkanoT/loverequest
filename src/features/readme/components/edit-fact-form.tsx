@@ -1,11 +1,4 @@
-import {
-  Banner,
-  Button,
-  ConfirmationDialog,
-  FormControl,
-  Stack,
-  TextInput,
-} from '@primer/react'
+import { Banner, Button, FormControl, Stack, TextInput } from '@primer/react'
 import { type SubmitEvent, useState } from 'react'
 import type { Fact } from '@/features/partner/hooks/use-partner'
 import { type KnownKind, knownKinds } from '@/features/readme/fact-sections'
@@ -17,6 +10,7 @@ import { ChoiceButton } from '@/shared/choice-button'
 import { describeRequestError } from '@/shared/describe-request-error'
 import formControlStyles from '@/shared/form-control.module.css'
 import { readToday } from '@/shared/read-today'
+import { RemoveButton } from '@/shared/remove-button'
 import styles from './edit-fact-form.module.css'
 
 type EditFactFormProps = {
@@ -38,7 +32,6 @@ export function EditFactForm({
   const [learnedOn, setLearnedOn] = useState(
     isAnswering ? readToday() : (fact.learnedOn ?? ''),
   )
-  const [isConfirmingRemoval, setIsConfirmingRemoval] = useState(false)
   const edit = useEditFact(fact.id)
   const remove = useRemoveFact(fact.id)
   const isPending = edit.isPending || remove.isPending
@@ -125,33 +118,15 @@ export function EditFactForm({
             やめる
           </Button>
           {!isAnswering && (
-            <Button
-              className={formControlStyles.control}
-              variant="danger"
-              loading={remove.isPending}
-              onClick={() => setIsConfirmingRemoval(true)}
+            <RemoveButton
+              isPending={remove.isPending}
+              onRemove={() => remove.mutate()}
             >
-              削除
-            </Button>
+              「{fact.content}」を削除します。元には戻せません。
+            </RemoveButton>
           )}
         </Stack>
       </Stack>
-      {isConfirmingRemoval && (
-        <ConfirmationDialog
-          title="この項目を削除しますか？"
-          confirmButtonContent="削除する"
-          confirmButtonType="danger"
-          cancelButtonContent="やめる"
-          onClose={(gesture) => {
-            setIsConfirmingRemoval(false)
-            if (gesture === 'confirm') {
-              remove.mutate()
-            }
-          }}
-        >
-          「{fact.content}」を削除します。元には戻せません。
-        </ConfirmationDialog>
-      )}
     </form>
   )
 }
