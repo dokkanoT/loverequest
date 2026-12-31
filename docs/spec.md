@@ -152,7 +152,7 @@ outingsと1対1。Mergedのデートで、記録が確定していなければ(�
 | fun, talk, closeness, next_plan, discovery, incident | `'N' \| 'L' \| 'H'` null | DVSSの6項目 |
 | submitted_at | timestamptz null | nullなら下書き |
 
-点数は保存しない。6項目から毎回計算する。1つでも空なら点数は出さない。
+点数は保存しない。6項目から毎回計算する。1つでも空なら点数は出さない。一覧と詳細には、確定した記録の点数だけを出す。記録の画面では、書いている途中でも出す。
 
 ### partner_facts
 `partner_id`, `kind`, `content`, `learned_on date null`, `source_outing_id null`

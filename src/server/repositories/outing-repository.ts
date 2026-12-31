@@ -48,6 +48,14 @@ export function findOutings(
         budgetYen: outings.budgetYen,
         costYen: outingRecords.costYen,
         submittedAt: outingRecords.submittedAt,
+        dvssValues: {
+          fun: outingRecords.fun,
+          talk: outingRecords.talk,
+          closeness: outingRecords.closeness,
+          nextPlan: outingRecords.nextPlan,
+          discovery: outingRecords.discovery,
+          incident: outingRecords.incident,
+        },
       })
       .from(outings)
       .leftJoin(outingRecords, eq(outingRecords.outingId, outings.id))

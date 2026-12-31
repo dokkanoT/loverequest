@@ -1,3 +1,4 @@
+import { calculateDvss } from '@/domain/dvss'
 import { parseOutingSearch } from '@/domain/parse-outing-search'
 import { findOutingMemos } from '@/server/repositories/outing-memo-repository'
 import { findOutingRecord } from '@/server/repositories/outing-record-repository'
@@ -33,10 +34,11 @@ export async function searchOutings(userId: string, search: string) {
     words,
   })
 
-  return outings.map(({ submittedAt, ...outing }) => ({
+  return outings.map(({ submittedAt, dvssValues, ...outing }) => ({
     ...outing,
     // 下書きのまま忘れても気づけるよう、確定するまで出す。
     isReviewRequired: outing.status === 'merged' && submittedAt === null,
+    dvss: submittedAt && dvssValues ? calculateDvss(dvssValues) : null,
   }))
 }
 
