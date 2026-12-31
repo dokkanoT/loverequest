@@ -1,3 +1,4 @@
+import { findDeniedWords } from '@/domain/denylist'
 import { calculateDvss } from '@/domain/dvss'
 import { parseOutingSearch } from '@/domain/parse-outing-search'
 import { meetsScoreCondition } from '@/domain/score-condition'
@@ -18,6 +19,7 @@ import {
   type OutingChanges,
   updateOuting,
 } from '@/server/repositories/outing-repository'
+import { findDislikes } from '@/server/repositories/partner-fact-repository'
 import {
   lockPartner,
   updateNextNumber,
@@ -59,17 +61,27 @@ export async function getOuting(userId: string, number: number) {
     return null
   }
 
-  const [stops, memos, record, checks] = await Promise.all([
+  const isDraft = outing.status === 'draft'
+  const [stops, memos, record, checks, dislikes] = await Promise.all([
     findStops(userId, outing.id),
     findOutingMemos(userId, outing.id),
     findOutingRecord(userId, outing.id),
     findOutingChecks(userId, outing.id, {
       // 対策は、これからのデートで試すもの。行ってきたデートには出さない。
-      includesCarryovers: outing.status === 'draft',
+      includesCarryovers: isDraft,
     }),
+    // 行ってきたデートの流れは、もう変えられないので照合しない。
+    isDraft ? findDislikes(userId) : [],
   ])
 
-  return { ...outing, stops, memos, record: record ?? null, checks }
+  return {
+    ...outing,
+    stops,
+    memos,
+    record: record ?? null,
+    checks,
+    deniedWords: findDeniedWords(stops, dislikes),
+  }
 }
 
 // 相手の呼び名がまだ登録されていなければ、何もせずnullを返す。
