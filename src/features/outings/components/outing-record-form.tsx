@@ -1,6 +1,7 @@
 import { Banner, FormControl, Stack, Textarea, TextInput } from '@primer/react'
 import { type SubmitEvent, useState } from 'react'
 import { DvssFields } from '@/features/outings/components/dvss-fields'
+import { DvssScore } from '@/features/outings/components/dvss-score'
 import { RecordActions } from '@/features/outings/components/record-actions'
 import { SectionBox } from '@/features/outings/components/section-box'
 import { toEditableRecord, toRecord } from '@/features/outings/editable-record'
@@ -37,7 +38,10 @@ export function OutingRecordForm({
   return (
     <form className={styles.form} onSubmit={handleSubmit}>
       <SectionBox title="DVSS v1.0" note="デートの深刻度">
-        <DvssFields record={record} onChange={setRecord} />
+        <Stack>
+          <DvssScore values={record} />
+          <DvssFields record={record} onChange={setRecord} />
+        </Stack>
       </SectionBox>
       <SectionBox title="Review">
         <Stack>

@@ -1,0 +1,28 @@
+.score {
+  display: grid;
+  gap: var(--base-size-8);
+  padding-bottom: var(--base-size-16);
+  border-bottom: var(--borderWidth-thin) solid var(--borderColor-default);
+}
+
+.result {
+  display: flex;
+  align-items: center;
+  gap: var(--base-size-12);
+}
+
+.number {
+  font: var(--text-title-shorthand-large);
+}
+
+.note,
+.vector {
+  color: var(--fgColor-muted);
+  font-size: var(--text-body-size-small);
+  line-height: var(--base-size-20);
+}
+
+.vector {
+  font-family: var(--fontStack-monospace);
+  overflow-wrap: anywhere;
+}
