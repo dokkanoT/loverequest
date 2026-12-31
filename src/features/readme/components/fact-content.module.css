@@ -1,0 +1,39 @@
+.chip {
+  display: inline-flex;
+  gap: var(--base-size-8);
+  padding: var(--base-size-4) var(--base-size-12);
+  overflow-wrap: anywhere;
+  border: var(--borderWidth-thin) solid var(--borderColor-default);
+  border-radius: var(--borderRadius-medium);
+}
+
+.like,
+.dislike {
+  font-family: var(--fontStack-monospace);
+  font-weight: var(--base-text-weight-semibold);
+}
+
+.like {
+  color: var(--fgColor-success);
+}
+
+.dislike {
+  color: var(--fgColor-danger);
+}
+
+.note {
+  display: grid;
+  grid-template-columns: var(--base-size-96) minmax(0, 1fr);
+  align-items: baseline;
+  overflow-wrap: anywhere;
+}
+
+.learnedOn {
+  color: var(--fgColor-muted);
+  font-family: var(--fontStack-monospace);
+  font-size: var(--text-body-size-small);
+}
+
+.unknown {
+  overflow-wrap: anywhere;
+}
