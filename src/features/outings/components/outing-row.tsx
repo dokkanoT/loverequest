@@ -6,6 +6,7 @@ import {
 import { Label } from '@primer/react'
 import Link from 'next/link'
 import { formatHeldOn } from '@/domain/format-held-on'
+import { DvssLabel } from '@/features/outings/components/dvss-label'
 import type { Outing } from '@/features/outings/hooks/use-outings'
 import styles from './outing-row.module.css'
 
@@ -32,6 +33,11 @@ export function OutingRow({ outing }: { outing: Outing }) {
         )}
         {outing.isGroup && <Label variant="accent">group</Label>}
       </div>
+      {outing.dvss && (
+        <div className={styles.dvss}>
+          <DvssLabel dvss={outing.dvss} />
+        </div>
+      )}
       <div className={styles.details}>
         <span className={styles.number}>#{outing.number}</span>
         <span className={styles.heldOn}>
