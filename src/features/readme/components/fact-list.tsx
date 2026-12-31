@@ -35,7 +35,11 @@ export function FactList({ section, facts, isEditing }: FactListProps) {
           ))}
         </ul>
       )}
-      {isEditing && <AddFactForm section={section} />}
+      {isEditing && (
+        <div className={styles.form}>
+          <AddFactForm section={section} />
+        </div>
+      )}
     </section>
   )
 }

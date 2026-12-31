@@ -1,8 +1,12 @@
 .row {
   display: grid;
-  grid-template-columns: var(--base-size-16) minmax(0, 1fr) auto;
+  grid-template-columns: var(--base-size-16) minmax(0, 1fr);
   align-items: center;
   gap: var(--base-size-8);
+}
+
+.row,
+.editingRow {
   padding: var(--base-size-12) var(--base-size-16);
   border-top: var(--borderWidth-thin) solid var(--borderColor-default);
 }
@@ -30,6 +34,23 @@
   font-size: var(--text-body-size-small);
 }
 
+/* スマホでは中身の幅が足りなくなるので、ボタンを下の行に置く。 */
+.actions {
+  display: flex;
+  grid-column: 2;
+  gap: var(--base-size-8);
+}
+
 .error {
   grid-column: 1 / -1;
+}
+
+@media (min-width: 1012px) {
+  .row {
+    grid-template-columns: var(--base-size-16) minmax(0, 1fr) auto;
+  }
+
+  .actions {
+    grid-column: auto;
+  }
 }
