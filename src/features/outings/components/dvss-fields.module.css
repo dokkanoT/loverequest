@@ -1,0 +1,17 @@
+.items {
+  display: grid;
+  gap: var(--base-size-8);
+}
+
+.item {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) repeat(3, minmax(0, 3fr));
+  align-items: center;
+  gap: var(--base-size-8);
+}
+
+.letter {
+  color: var(--fgColor-muted);
+  font-family: var(--fontStack-monospace);
+  font-size: var(--text-body-size-small);
+}
