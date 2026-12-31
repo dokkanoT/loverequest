@@ -44,3 +44,23 @@ test('デートで残した1行メモがIssuesに出て、閉じて、開き直�
   await page.getByRole('button', { name: /^\d+ Open$/ }).click()
   await expect(topics).toContainText(topic)
 })
+
+test('Issuesを足して、中身を直せる', async ({ page }, { project }) => {
+  const place = `植物園(${project.name})`
+  const editedPlace = `夜の植物園(${project.name})`
+  const places = page.getByRole('region', { name: '行きたい場所' })
+
+  await page.goto('/issues')
+  await page.getByLabel('行きたい場所を足す').fill(place)
+  await places.getByRole('button', { name: 'Add' }).click()
+  await expect(places).toContainText(place)
+  await expect(page.getByLabel('行きたい場所を足す')).toHaveValue('')
+
+  await page.getByRole('button', { name: `編集: ${place}` }).click()
+  await page.getByLabel(/の内容/).fill(editedPlace)
+  await page.getByRole('button', { name: '保存' }).click()
+  await expect(places).toContainText(editedPlace)
+
+  await page.reload()
+  await expect(places).toContainText(editedPlace)
+})
