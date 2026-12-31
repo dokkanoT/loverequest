@@ -7,6 +7,7 @@ import { outingMemos } from '@/server/routes/outing-memos'
 import { outingRecord } from '@/server/routes/outing-record'
 import { outingStatus } from '@/server/routes/outing-status'
 import { outing } from '@/server/routes/outings'
+import { partnerFacts } from '@/server/routes/partner-facts'
 import { partners } from '@/server/routes/partners'
 
 export const app = new Hono()
@@ -16,6 +17,7 @@ export const app = new Hono()
   // ここから下は、全部ログイン必須。ログインなしで呼べるものだけを、この上に置く。
   .use(requireOwner)
   .route('/partners', partners)
+  .route('/facts', partnerFacts)
   .route('/outings', outing)
   .route('/outings', outingStatus)
   .route('/outings', outingRecord)
