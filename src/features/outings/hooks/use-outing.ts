@@ -9,6 +9,7 @@ type OutingResponse = InferResponseType<
 export type OutingWithStops = OutingResponse['outing']
 export type Stop = OutingWithStops['stops'][number]
 export type OutingMemo = OutingWithStops['memos'][number]
+export type OutingCheck = OutingWithStops['checks'][number]
 export type OutingRecord = NonNullable<OutingWithStops['record']>
 
 async function fetchOuting(number: string) {

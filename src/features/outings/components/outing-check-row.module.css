@@ -1,0 +1,23 @@
+.row {
+  padding-block: var(--base-size-8);
+  border-bottom: var(--borderWidth-thin) solid var(--borderColor-muted);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--base-size-12);
+  cursor: pointer;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.origin {
+  color: var(--fgColor-muted);
+  font-size: var(--text-body-size-small);
+}

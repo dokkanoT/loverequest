@@ -4,6 +4,7 @@ import { PencilIcon } from '@primer/octicons-react'
 import { Heading, LinkButton, Stack } from '@primer/react'
 import Link from 'next/link'
 import { BackLink } from '@/features/outings/components/back-link'
+import { OutingChecks } from '@/features/outings/components/outing-checks'
 import { OutingLoader } from '@/features/outings/components/outing-loader'
 import { OutingSchedule } from '@/features/outings/components/outing-schedule'
 import { OutingStateLabel } from '@/features/outings/components/outing-state-label'
@@ -61,6 +62,9 @@ function OutingContent({ outing }: { outing: OutingWithStops }) {
           </Stack>
         </SectionBox>
         <RecordSummary outing={outing} />
+        {(outing.status === 'draft' || outing.checks.length > 0) && (
+          <OutingChecks outing={outing} />
+        )}
         <OutingStatusActions outing={outing} />
       </div>
     </>
