@@ -1,11 +1,13 @@
 import { Banner } from '@primer/react'
 import formControlStyles from '@/shared/form-control.module.css'
 
-export function LoadErrorBanner({ onRetry }: { onRetry: () => void }) {
+type LoadErrorBannerProps = { title: string; onRetry: () => void }
+
+export function LoadErrorBanner({ title, onRetry }: LoadErrorBannerProps) {
   return (
     <Banner
       variant="critical"
-      title="デートを読み込めませんでした"
+      title={title}
       primaryAction={
         <Banner.PrimaryAction
           className={formControlStyles.control}

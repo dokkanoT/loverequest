@@ -1,20 +1,4 @@
-.toggleButton {
-  min-height: var(--control-xlarge-size);
-  color: var(--fgColor-muted);
-}
-
-.toggleButton[aria-pressed="true"] {
-  color: var(--fgColor-default);
-  font-weight: var(--base-text-weight-semibold);
-}
-
 .footnote {
   color: var(--fgColor-muted);
   text-align: center;
-}
-
-@media (min-width: 1012px) {
-  .toggleButton {
-    min-height: var(--control-medium-size);
-  }
 }

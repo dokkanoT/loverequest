@@ -1,8 +1,8 @@
 import { Button, Spinner, Text } from '@primer/react'
-import { LoadErrorBanner } from '@/features/outings/components/load-error-banner'
 import { OutingTable } from '@/features/outings/components/outing-table'
 import { useSearchOutings } from '@/features/outings/hooks/use-search-outings'
 import formControlStyles from '@/shared/form-control.module.css'
+import { LoadErrorBanner } from '@/shared/load-error-banner'
 import styles from './outing-search-results.module.css'
 
 type OutingSearchResultsProps = {
@@ -19,7 +19,10 @@ export function OutingSearchResults({
   // 読み直しに失敗しても、前に読み込めたものは出したままにする。
   if (!outings) {
     return isError ? (
-      <LoadErrorBanner onRetry={() => refetch()} />
+      <LoadErrorBanner
+        title="デートを読み込めませんでした"
+        onRetry={() => refetch()}
+      />
     ) : (
       <Spinner srText="検索中" />
     )
