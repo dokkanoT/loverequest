@@ -7,6 +7,8 @@ const ideaEndpoint = apiClient.ideas[':number']
 
 type IdeaChanges = InferRequestType<typeof ideaEndpoint.$patch>['json']
 
+type EditIdeaInput = { number: number; changes: IdeaChanges }
+
 function applyChanges(
   idea: Idea,
   { content = idea.content, isClosed = idea.closedAt !== null }: IdeaChanges,
@@ -18,11 +20,11 @@ function applyChanges(
   }
 }
 
-export function useEditIdea(number: number) {
+export function useEditIdea() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (changes: IdeaChanges) =>
+    mutationFn: ({ number, changes }: EditIdeaInput) =>
       parseResponse(
         ideaEndpoint.$patch({
           param: { number: String(number) },
@@ -30,7 +32,7 @@ export function useEditIdea(number: number) {
         }),
       ),
     // 変えた直後に電波が切れると、読み直せない。変わったことが分かるよう、先に画面へ反映する。
-    onSuccess: (_, changes) => {
+    onSuccess: (_, { number, changes }) => {
       queryClient.setQueryData<Idea[]>(['ideas'], (ideas) =>
         ideas?.map((idea) =>
           idea.number === number ? applyChanges(idea, changes) : idea,

@@ -1,18 +1,17 @@
 import { IssueClosedIcon, IssueOpenedIcon } from '@primer/octicons-react'
-import { Banner, Button } from '@primer/react'
+import { Button } from '@primer/react'
 import { useState } from 'react'
 import { EditIdeaForm } from '@/features/ideas/components/edit-idea-form'
 import { IdeaDetails } from '@/features/ideas/components/idea-details'
 import { OutingPicker } from '@/features/ideas/components/outing-picker'
-import { useEditIdea } from '@/features/ideas/hooks/use-edit-idea'
 import type { Idea } from '@/features/ideas/hooks/use-ideas'
-import { describeRequestError } from '@/shared/describe-request-error'
 import formControlStyles from '@/shared/form-control.module.css'
 import styles from './idea-row.module.css'
 
-export function IdeaRow({ idea }: { idea: Idea }) {
+type IdeaRowProps = { idea: Idea; isPending: boolean; onToggle: () => void }
+
+export function IdeaRow({ idea, isPending, onToggle }: IdeaRowProps) {
   const [openForm, setOpenForm] = useState<'edit' | 'outing' | null>(null)
-  const { mutate, isPending, error } = useEditIdea(idea.number)
   const isClosed = idea.closedAt !== null
   const action = isClosed ? 'Reopen' : 'Close'
 
@@ -62,19 +61,11 @@ export function IdeaRow({ idea }: { idea: Idea }) {
           className={formControlStyles.control}
           aria-label={`${action}: ${idea.content}`}
           loading={isPending}
-          onClick={() => mutate({ isClosed: !isClosed })}
+          onClick={onToggle}
         >
           {action}
         </Button>
       </div>
-      {error && (
-        <Banner
-          className={styles.error}
-          variant="critical"
-          title={describeRequestError(error)}
-          role="alert"
-        />
-      )}
     </li>
   )
 }
