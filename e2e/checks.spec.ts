@@ -53,7 +53,14 @@ test('やることを足し、直し、終わらせ、消す', async ({ page }, 
   await page.getByRole('button', { name: `編集: ${todo}` }).click()
   await page.getByLabel(/^内容/).fill(editedTodo)
   await page.getByRole('button', { name: '保存' }).click()
-  await page.getByRole('checkbox', { name: editedTodo }).click()
+  // 続けてSpaceを押しても効く。送っている間に、キーボードの位置を失わない。
+  await page.getByRole('checkbox', { name: editedTodo }).press('Space')
+  await expect(page.getByRole('checkbox', { name: editedTodo })).toBeChecked()
+  await page.keyboard.press('Space')
+  await expect(
+    page.getByRole('checkbox', { name: editedTodo }),
+  ).not.toBeChecked()
+  await page.keyboard.press('Space')
   await expect(page.getByRole('checkbox', { name: editedTodo })).toBeChecked()
   await page.reload()
   await expect(page.getByRole('checkbox', { name: editedTodo })).toBeChecked()

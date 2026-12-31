@@ -34,8 +34,11 @@ test('デートで残した1行メモがIssuesに出て、閉じて、開き直�
   await expect(places).toContainText(`${title}で話に出た`)
   await expect(topics).toContainText(topic)
 
-  await page.getByRole('button', { name: `Close: ${topic}` }).click()
+  await page.getByLabel('行きたい場所を足す').fill('書きかけ')
+  await page.getByRole('button', { name: `Close: ${topic}` }).press('Enter')
   await expect(topics).not.toContainText(topic)
+  // 押した行が消えても、キーボードの位置は一覧に残る。
+  await expect(topics).toBeFocused()
   await page.getByRole('button', { name: /^\d+ Closed$/ }).click()
   await expect(topics).toContainText(topic)
   await expect(places).not.toContainText(place)
@@ -43,6 +46,7 @@ test('デートで残した1行メモがIssuesに出て、閉じて、開き直�
   await page.getByRole('button', { name: `Reopen: ${topic}` }).click()
   await page.getByRole('button', { name: /^\d+ Open$/ }).click()
   await expect(topics).toContainText(topic)
+  await expect(page.getByLabel('行きたい場所を足す')).toHaveValue('書きかけ')
 })
 
 test('Issuesを足して、中身を直せる', async ({ page }, { project }) => {
