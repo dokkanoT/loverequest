@@ -1,4 +1,5 @@
 import { parseOutingSearch } from '@/domain/parse-outing-search'
+import { findOutingMemos } from '@/server/repositories/outing-memo-repository'
 import { findOutingRecord } from '@/server/repositories/outing-record-repository'
 import {
   deleteStops,
@@ -45,12 +46,13 @@ export async function getOuting(userId: string, number: number) {
     return null
   }
 
-  const [stops, record] = await Promise.all([
+  const [stops, memos, record] = await Promise.all([
     findStops(userId, outing.id),
+    findOutingMemos(userId, outing.id),
     findOutingRecord(userId, outing.id),
   ])
 
-  return { ...outing, stops, record: record ?? null }
+  return { ...outing, stops, memos, record: record ?? null }
 }
 
 // 相手の呼び名がまだ登録されていなければ、何もせずnullを返す。
