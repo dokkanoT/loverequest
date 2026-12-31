@@ -1,5 +1,6 @@
 import { calculateDvss } from '@/domain/dvss'
 import { parseOutingSearch } from '@/domain/parse-outing-search'
+import { meetsScoreCondition } from '@/domain/score-condition'
 import { findOutingMemos } from '@/server/repositories/outing-memo-repository'
 import { findOutingRecord } from '@/server/repositories/outing-record-repository'
 import {
@@ -27,19 +28,28 @@ export function listOutings(userId: string) {
 }
 
 export async function searchOutings(userId: string, search: string) {
-  const { statuses, words } = parseOutingSearch(search)
-  const outings = await findOutings(userId, {
+  const { statuses, scoreConditions, words } = parseOutingSearch(search)
+  const foundOutings = await findOutings(userId, {
     // 中止したデートは、is:closed と書いたときだけ出す。
     statuses: statuses.length > 0 ? statuses : ['draft', 'merged'],
     words,
   })
 
-  return outings.map(({ submittedAt, dvssValues, ...outing }) => ({
-    ...outing,
-    // 下書きのまま忘れても気づけるよう、確定するまで出す。
-    isReviewRequired: outing.status === 'merged' && submittedAt === null,
-    dvss: submittedAt && dvssValues ? calculateDvss(dvssValues) : null,
-  }))
+  const outings = foundOutings.map(
+    ({ submittedAt, dvssValues, ...outing }) => ({
+      ...outing,
+      // 下書きのまま忘れても気づけるよう、確定するまで出す。
+      isReviewRequired: outing.status === 'merged' && submittedAt === null,
+      dvss: submittedAt && dvssValues ? calculateDvss(dvssValues) : null,
+    }),
+  )
+
+  // 点数はDBに保存していないので、読んでから絞る。
+  return outings.filter(({ dvss }) =>
+    scoreConditions.every(
+      (condition) => dvss && meetsScoreCondition(dvss.score, condition),
+    ),
+  )
 }
 
 export async function getOuting(userId: string, number: number) {

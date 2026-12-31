@@ -10,5 +10,22 @@ test.each([
   ['  駅前  ', [], ['駅前']],
   ['is:unknown', [], ['is:unknown']],
 ])('「%s」を、状態と言葉に分ける', (search, statuses, words) => {
-  expect(parseOutingSearch(search)).toEqual({ statuses, words })
+  expect(parseOutingSearch(search)).toEqual({
+    statuses,
+    scoreConditions: [],
+    words,
+  })
+})
+
+test('点数の条件は、いくつあっても、状態や言葉と分ける', () => {
+  expect(
+    parseOutingSearch('is:merged score:>=4.0 水族館 score:<7 score:高い'),
+  ).toEqual({
+    statuses: ['merged'],
+    scoreConditions: [
+      { operator: '>=', limit: 4 },
+      { operator: '<', limit: 7 },
+    ],
+    words: ['水族館', 'score:高い'],
+  })
 })

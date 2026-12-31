@@ -27,7 +27,7 @@ export function SearchForm({ input, onChange, onSubmit }: SearchFormProps) {
           maxLength={200}
           leadingVisual={SearchIcon}
           aria-label="デートを検索"
-          placeholder="is:merged 水族館"
+          placeholder="is:merged score:>=7.0"
           value={input}
           onChange={(event) => onChange(event.target.value)}
         />

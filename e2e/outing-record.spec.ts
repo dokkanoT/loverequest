@@ -63,6 +63,13 @@ test('Mergeしたデートの記録を下書きで保存し、続きから書い
   await expect(listItem).toContainText('2,400円')
   await expect(listItem).toContainText('8.3 High')
   await expect(listItem).not.toContainText('review required')
+
+  await page.getByLabel('デートを検索').fill(`score:>=8.3 ${title}`)
+  await page.getByLabel('デートを検索').press('Enter')
+  await expect(page.getByText('1件見つかりました')).toBeVisible()
+  await page.getByLabel('デートを検索').fill(`score:>8.3 ${title}`)
+  await page.getByLabel('デートを検索').press('Enter')
+  await expect(page.getByText('0件見つかりました')).toBeVisible()
 })
 
 test('中止したデートには、1行メモだけを足せる', async ({ page }, {
