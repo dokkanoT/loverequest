@@ -1,3 +1,4 @@
+import { findPartnerFacts } from '@/server/repositories/partner-fact-repository'
 import {
   findPartner,
   insertPartner,
@@ -5,7 +6,12 @@ import {
 } from '@/server/repositories/partner-repository'
 
 export async function getPartner(userId: string) {
-  return (await findPartner(userId)) ?? null
+  const partner = await findPartner(userId)
+  if (!partner) {
+    return null
+  }
+
+  return { ...partner, facts: await findPartnerFacts(userId, partner.id) }
 }
 
 // 画面は1人分だけなので、別の人がもう登録されていたら、何もせずnullを返す。

@@ -23,7 +23,7 @@ test('登録するまではnull、登録したら呼び名を返す', async () =
   const response = await postJson('/api/partners', partner, Cookie)
 
   expect(response.status).toBe(201)
-  expect(await readCurrentPartner(Cookie)).toEqual(partner)
+  expect(await readCurrentPartner(Cookie)).toEqual({ ...partner, facts: [] })
 })
 
 test('同じidの2回目は成功を返し、別のidなら断る', async () => {
@@ -40,7 +40,7 @@ test('同じidの2回目は成功を返し、別のidなら断る', async () => 
 
   expect(sameId.status).toBe(201)
   expect(otherId.status).toBe(409)
-  expect(await readCurrentPartner(Cookie)).toEqual(partner)
+  expect(await readCurrentPartner(Cookie)).toEqual({ ...partner, facts: [] })
 })
 
 test('呼び名が空白だけなら、400を返す', async () => {
