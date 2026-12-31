@@ -8,6 +8,7 @@ type OutingResponse = InferResponseType<
 >
 export type OutingWithStops = OutingResponse['outing']
 export type Stop = OutingWithStops['stops'][number]
+export type OutingRecord = NonNullable<OutingWithStops['record']>
 
 async function fetchOuting(number: string) {
   const { outing } = await parseResponse(
