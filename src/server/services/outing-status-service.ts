@@ -1,3 +1,4 @@
+import { reopenIdeasInOuting } from '@/server/repositories/idea-repository'
 import {
   lockOuting,
   updateOutingStatus,
@@ -91,6 +92,10 @@ export function reopenOuting(userId: string, number: number) {
       { status: 'draft' },
       transaction,
     )
+    // 行っていないことになるので、Mergeで閉じた行きたい場所も戻す。中止では閉じていない。
+    if (outing.status === 'merged') {
+      await reopenIdeasInOuting(userId, outing.id, transaction)
+    }
     return 'changed'
   })
 }

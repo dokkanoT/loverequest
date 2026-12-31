@@ -9,7 +9,7 @@ type EditIdeaFormProps = { idea: Idea; onClose: () => void }
 
 export function EditIdeaForm({ idea, onClose }: EditIdeaFormProps) {
   const [content, setContent] = useState(idea.content)
-  const { mutate, isPending, error } = useEditIdea(idea.number)
+  const { mutate, isPending, error } = useEditIdea()
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -17,7 +17,10 @@ export function EditIdeaForm({ idea, onClose }: EditIdeaFormProps) {
       return
     }
 
-    mutate({ content: content.trim() }, { onSuccess: onClose })
+    mutate(
+      { number: idea.number, changes: { content: content.trim() } },
+      { onSuccess: onClose },
+    )
   }
 
   return (

@@ -163,6 +163,44 @@ test.each([
   expect(idea.closedAt !== null).toBe(isClosed)
 })
 
+test('間違えてMergeしてもReopenで開き直り、流れから外してMergeすれば閉じない', async () => {
+  const Cookie = await signUpWithSampleData()
+  await addIdea(emptyDraftNumber, Cookie)
+  // #2 は、行ってきた #4 で閉じている。ほかのデートのIssueは変わらない。
+  const otherIdea = await fetchIdea(2, Cookie)
+  await mergeOuting(emptyDraftNumber, Cookie)
+
+  await postJson(`/api/outings/${emptyDraftNumber}/reopen`, {}, Cookie)
+  const afterReopen = await fetchIdea(placeNumber, Cookie)
+  await sendJson(
+    'PUT',
+    `/api/outings/${emptyDraftNumber}/stops`,
+    { stops: [] },
+    Cookie,
+  )
+  await mergeOuting(emptyDraftNumber, Cookie)
+
+  expect(afterReopen.closedAt).toBeNull()
+  expect((await fetchIdea(placeNumber, Cookie)).closedAt).toBeNull()
+  expect(await fetchIdea(2, Cookie)).toEqual(otherIdea)
+})
+
+test('中止したデートをReopenしても、自分で閉じた場所は閉じたまま', async () => {
+  const Cookie = await signUpWithSampleData()
+  await addIdea(emptyDraftNumber, Cookie)
+  await sendJson(
+    'PATCH',
+    `/api/ideas/${placeNumber}`,
+    { isClosed: true },
+    Cookie,
+  )
+  await postJson(`/api/outings/${emptyDraftNumber}/close`, {}, Cookie)
+
+  await postJson(`/api/outings/${emptyDraftNumber}/reopen`, {}, Cookie)
+
+  expect((await fetchIdea(placeNumber, Cookie)).closedAt).not.toBeNull()
+})
+
 test('先に自分で閉じていたら、Mergeしても閉じた日時を変えない', async () => {
   const Cookie = await signUpWithSampleData()
   await addIdea(emptyDraftNumber, Cookie)

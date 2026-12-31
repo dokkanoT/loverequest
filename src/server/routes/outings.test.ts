@@ -293,3 +293,61 @@ test.each([
 
   expect(response.status).toBe(400)
 })
+
+test('計画中のデートは、流れに含まれる苦手な言葉を返す。行ってきたら返さない', async () => {
+  const Cookie = readCookie(await signUp(OWNER_EMAIL))
+  await insertSampleData(getDatabase(), OWNER_EMAIL)
+  const fetchDeniedWords = async () => {
+    const response = await app.request('/api/outings/9', {
+      headers: { Cookie },
+    })
+    return (await response.json()).outing.deniedWords
+  }
+
+  const beforeMerge = await fetchDeniedWords()
+  await postJson(
+    '/api/outings/9/merge',
+    { today: '2027-01-05', heldOn: '2027-01-04' },
+    Cookie,
+  )
+
+  expect(beforeMerge).toEqual([{ word: 'パクチー', places: ['タイ料理の店'] }])
+  expect(await fetchDeniedWords()).toEqual([])
+})
+
+test('好きなものと、ほかの人の苦手なものは、照合に使わない', async () => {
+  const Cookie = readCookie(await signUp(OWNER_EMAIL))
+  await postJson(
+    '/api/partners',
+    { id: crypto.randomUUID(), nickname: 'とも' },
+    Cookie,
+  )
+  await postJson(
+    '/api/facts',
+    { id: crypto.randomUUID(), kind: 'like', content: 'ペンギン' },
+    Cookie,
+  )
+  await postJson(
+    '/api/outings',
+    { id: crypto.randomUUID(), title: '自分のデート' },
+    Cookie,
+  )
+  await sendJson(
+    'PUT',
+    '/api/outings/1/stops',
+    {
+      stops: [
+        { id: crypto.randomUUID(), place: 'ペンギンの広場', memo: 'パクチー' },
+      ],
+    },
+    Cookie,
+  )
+  // ほかの人は、パクチーが苦手。
+  const email = 'someone@example.com'
+  await getDatabase().insert(users).values({ name: 'someone', email })
+  await insertSampleData(getDatabase(), email)
+
+  const response = await app.request('/api/outings/1', { headers: { Cookie } })
+
+  expect((await response.json()).outing.deniedWords).toEqual([])
+})

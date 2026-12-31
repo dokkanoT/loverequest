@@ -38,10 +38,21 @@ const statusAfter = {
 function applyChange(outing: OutingWithStops, change: StatusChange) {
   const askedHeldOn = change.action === 'merge' ? change.heldOn : undefined
 
-  return {
+  const status = statusAfter[change.action]
+  const changedOuting = {
     ...outing,
-    status: statusAfter[change.action],
+    status,
     heldOn: askedHeldOn ?? outing.heldOn,
+  }
+  if (status === 'draft') {
+    return changedOuting
+  }
+
+  // 対策と苦手な言葉の知らせは、計画中のデートだけに出す。
+  return {
+    ...changedOuting,
+    checks: outing.checks.filter(({ kind }) => kind === 'todo'),
+    deniedWords: [],
   }
 }
 

@@ -41,6 +41,18 @@ export function findPartnerFacts(userId: string, partnerId: string) {
     )
 }
 
+export async function findDislikes(userId: string) {
+  const facts = await getDatabase()
+    .select({ content: partnerFacts.content })
+    .from(partnerFacts)
+    .where(
+      and(eq(partnerFacts.userId, userId), eq(partnerFacts.kind, 'dislike')),
+    )
+    .orderBy(partnerFacts.createdAt, partnerFacts.id)
+
+  return facts.map(({ content }) => content)
+}
+
 // 同時に2回直しても混ざらないよう、トランザクションが終わるまで、ほかの保存を待たせる。
 export async function lockPartnerFact(
   userId: string,

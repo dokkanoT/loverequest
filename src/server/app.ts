@@ -4,6 +4,7 @@ import { requireOwner } from '@/server/middleware/require-owner'
 import { auth } from '@/server/routes/auth'
 import { health } from '@/server/routes/health'
 import { ideas } from '@/server/routes/ideas'
+import { outingChecks } from '@/server/routes/outing-checks'
 import { outingIdeas } from '@/server/routes/outing-ideas'
 import { outingMemos } from '@/server/routes/outing-memos'
 import { outingRecord } from '@/server/routes/outing-record'
@@ -21,6 +22,7 @@ export const app = new Hono()
   .route('/partners', partners)
   .route('/facts', partnerFacts)
   .route('/ideas', ideas)
+  .route('/checks', outingChecks)
   .route('/outings', outing)
   .route('/outings', outingStatus)
   .route('/outings', outingRecord)

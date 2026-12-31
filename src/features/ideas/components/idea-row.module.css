@@ -36,10 +36,6 @@
   gap: var(--base-size-8);
 }
 
-.error {
-  grid-column: 1 / -1;
-}
-
 @media (min-width: 1012px) {
   .row {
     grid-template-columns: var(--base-size-16) minmax(0, 1fr) auto;
