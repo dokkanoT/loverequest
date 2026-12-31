@@ -1,7 +1,7 @@
+import { insertIdea } from '@/server/repositories/idea-repository'
 import {
   findOutingMemos,
   insertCarryover,
-  insertIdea,
   type OutingMemo,
 } from '@/server/repositories/outing-memo-repository'
 import { lockOuting } from '@/server/repositories/outing-repository'

@@ -63,19 +63,6 @@ export function findOutingMemos(
   return unionAll(facts, foundIdeas, carryovers).orderBy(sql`created_at`)
 }
 
-export async function insertIdea(
-  userId: string,
-  idea: MemoSource & {
-    id: string
-    kind: IdeaKind
-    content: string
-    number: number
-  },
-  transaction: Transaction,
-) {
-  await transaction.insert(ideas).values({ ...idea, userId })
-}
-
 export async function insertCarryover(
   userId: string,
   carryover: MemoSource & { id: string; content: string },
