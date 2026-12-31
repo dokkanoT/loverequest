@@ -45,13 +45,23 @@ test('Mergeしたデートの記録を下書きで保存し、続きから書い
   await expect(page.getByLabel('かかったお金')).toHaveValue('2400')
   await expect(page.getByText('温室のカフェ')).toBeVisible()
 
+  await expect(page.getByText('6つ全部を選ぶと、点数が出ます')).toBeVisible()
+  await page.getByRole('button', { name: '会話 弾んだ' }).click()
+  await page.getByRole('button', { name: '距離感 少し' }).click()
+  await page.getByRole('button', { name: '次の約束 話だけ' }).click()
+  await page.getByRole('button', { name: '発見 あり' }).click()
+  await page.getByRole('button', { name: '障害 なし' }).click()
+  await expect(page.getByText('DVSS:1.0/F:H/T:H/C:L/N:L/K:H/I:N')).toBeVisible()
+
   await page.getByLabel('所感').fill('温室が暖かくて、長居した。')
   await page.getByRole('button', { name: 'Submit review' }).click()
   await expect(page.getByText('記録・確定済み')).toBeVisible()
+  await expect(page.getByText('8.3 High')).toBeVisible()
 
   await page.getByRole('link', { name: 'Pull requests' }).first().click()
   await page.getByRole('button', { name: 'Merged' }).click()
   await expect(listItem).toContainText('2,400円')
+  await expect(listItem).toContainText('8.3 High')
   await expect(listItem).not.toContainText('review required')
 })
 
