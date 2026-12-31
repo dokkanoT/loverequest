@@ -63,3 +63,33 @@ test('やることを足し、直し、終わらせ、消す', async ({ page }, 
   await page.getByRole('button', { name: '削除する' }).click()
   await expect(page.getByRole('checkbox', { name: editedTodo })).toHaveCount(0)
 })
+
+test('苦手な言葉が流れにあると知らせ、直すと消える', async ({ page }, {
+  project,
+}) => {
+  const dislike = `激辛(${project.name})`
+  const warning = page.getByText('流れに、苦手な言葉があります')
+
+  await page.goto('/readme')
+  await page.getByRole('button', { name: '編集', exact: true }).click()
+  await page.getByLabel('Denylistに足す').fill(dislike)
+  await page
+    .getByRole('region', { name: /Denylist/ })
+    .getByRole('button', { name: 'Add' })
+    .click()
+  await expect(page.getByLabel('Denylistに足す')).toHaveValue('')
+
+  await createDraft(page, `カレーの店(${project.name})`)
+  await page.getByRole('link', { name: '流れを編集' }).click()
+  await page.getByRole('button', { name: '流れを追加' }).click()
+  await page.getByLabel('場所').fill(`${dislike}カレー`)
+  await page.getByRole('button', { name: '保存' }).click()
+  await expect(warning).toBeVisible()
+  await expect(page.getByText(`「${dislike}」：${dislike}カレー`)).toBeVisible()
+
+  await page.getByRole('link', { name: '流れを編集' }).click()
+  await page.getByLabel('場所').fill('甘口カレー')
+  await page.getByRole('button', { name: '保存' }).click()
+  await expect(page.getByText('甘口カレー')).toBeVisible()
+  await expect(warning).toHaveCount(0)
+})
