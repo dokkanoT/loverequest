@@ -1,7 +1,7 @@
 import { dvssItems, dvssLevels } from '@/domain/dvss'
-import { ChoiceButton } from '@/features/outings/components/choice-button'
 import { dvssItemLabels } from '@/features/outings/dvss-items'
 import type { EditableRecord } from '@/features/outings/editable-record'
+import { ChoiceButton } from '@/shared/choice-button'
 import styles from './dvss-fields.module.css'
 
 type DvssFieldsProps = {

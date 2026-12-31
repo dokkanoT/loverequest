@@ -1,0 +1,18 @@
+.editable {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--base-size-16);
+}
+
+.question {
+  align-items: center;
+  min-height: var(--control-xlarge-size);
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 1012px) {
+  .question {
+    min-height: var(--control-medium-size);
+  }
+}

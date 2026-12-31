@@ -1,0 +1,48 @@
+.box {
+  border: var(--borderWidth-thin) solid var(--borderColor-default);
+  border-radius: var(--borderRadius-medium);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--base-size-8) var(--base-size-16);
+  background-color: var(--bgColor-muted);
+  border-bottom: var(--borderWidth-thin) solid var(--borderColor-default);
+  border-radius: var(--borderRadius-medium) var(--borderRadius-medium) 0 0;
+}
+
+.fileName {
+  display: flex;
+  align-items: center;
+  gap: var(--base-size-8);
+  font-weight: var(--base-text-weight-semibold);
+}
+
+.body {
+  padding: var(--base-size-16);
+}
+
+.nickname {
+  padding-bottom: var(--base-size-8);
+  overflow-wrap: anywhere;
+  border-bottom: var(--borderWidth-thin) solid var(--borderColor-muted);
+}
+
+.sections {
+  display: grid;
+  gap: var(--base-size-24);
+  margin-top: var(--base-size-24);
+}
+
+@media (min-width: 1012px) {
+  .body {
+    padding: var(--base-size-32);
+  }
+
+  .sections {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--base-size-32);
+  }
+}

@@ -1,0 +1,29 @@
+.header {
+  display: flex;
+  align-items: baseline;
+  gap: var(--base-size-8);
+  margin-bottom: var(--base-size-16);
+  padding-bottom: var(--base-size-8);
+  border-bottom: var(--borderWidth-thin) solid var(--borderColor-muted);
+}
+
+.muted {
+  color: var(--fgColor-muted);
+}
+
+.items,
+.wrappedItems {
+  display: flex;
+  gap: var(--base-size-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.items {
+  flex-direction: column;
+}
+
+.wrappedItems {
+  flex-wrap: wrap;
+}
