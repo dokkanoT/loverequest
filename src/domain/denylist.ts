@@ -11,7 +11,8 @@ function normalize(text: string) {
 
 // 文字が含まれるかだけを見る。「パクチー抜き」も、頼み忘れないように知らせる。
 export function findDeniedWords(stops: PlannedStop[], dislikes: string[]) {
-  return dislikes.flatMap((word) => {
+  // 同じ言葉は、別のデートのメモからも入る。2回知らせない。
+  return [...new Set(dislikes)].flatMap((word) => {
     const places = stops
       .filter(({ place, activity, memo }) =>
         [place, activity, memo].some(

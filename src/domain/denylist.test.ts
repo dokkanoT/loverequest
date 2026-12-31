@@ -35,6 +35,12 @@ test('言葉ごとに、当てはまる場所をまとめる。当てはまら�
   ])
 })
 
+test('同じ言葉が2回登録されていても、1回だけ返す', () => {
+  const stops = [createStop({ memo: 'パクチー抜き' })]
+
+  expect(findDeniedWords(stops, ['パクチー', 'パクチー'])).toHaveLength(1)
+})
+
 test('推測はしない。カレーにパクチーが入ることは知らせない', () => {
   expect(
     findDeniedWords([createStop({ place: 'カレー' })], ['パクチー']),
