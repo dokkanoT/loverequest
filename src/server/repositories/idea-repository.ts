@@ -120,3 +120,14 @@ export async function closeIdeas(
     .set({ closedAt })
     .where(and(eq(ideas.userId, userId), inArray(ideas.id, ids)))
 }
+
+export async function reopenIdeasInOuting(
+  userId: string,
+  outingId: string,
+  transaction: Transaction,
+) {
+  await transaction
+    .update(ideas)
+    .set({ closedAt: null })
+    .where(and(eq(ideas.userId, userId), eq(ideas.usedOutingId, outingId)))
+}
