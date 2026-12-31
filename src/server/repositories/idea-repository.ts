@@ -1,4 +1,4 @@
-import { and, desc, eq } from 'drizzle-orm'
+import { and, desc, eq, inArray, isNull } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/pg-core'
 import { getDatabase } from '@/db/client'
 import { ideas } from '@/db/schema/ideas'
@@ -22,7 +22,11 @@ export function findIdeas(userId: string) {
         number: sourceOutings.number,
         title: sourceOutings.title,
       },
-      usedOuting: { number: usedOutings.number, title: usedOutings.title },
+      usedOuting: {
+        number: usedOutings.number,
+        title: usedOutings.title,
+        status: usedOutings.status,
+      },
     })
     .from(ideas)
     .leftJoin(sourceOutings, eq(sourceOutings.id, ideas.sourceOutingId))
@@ -63,7 +67,12 @@ export async function lockIdea(
   transaction: Transaction,
 ) {
   const [idea] = await transaction
-    .select({ id: ideas.id, closedAt: ideas.closedAt })
+    .select({
+      id: ideas.id,
+      kind: ideas.kind,
+      content: ideas.content,
+      closedAt: ideas.closedAt,
+    })
     .from(ideas)
     .where(and(eq(ideas.userId, userId), eq(ideas.number, number)))
     .for('update')
@@ -74,11 +83,40 @@ export async function lockIdea(
 export async function updateIdea(
   userId: string,
   id: string,
-  changes: { content?: string; closedAt: Date | null },
+  changes: { content?: string; closedAt?: Date | null; usedOutingId?: string },
   transaction: Transaction,
 ) {
   await transaction
     .update(ideas)
     .set(changes)
     .where(and(eq(ideas.userId, userId), eq(ideas.id, id)))
+}
+
+export function findOpenIdeasInOuting(
+  userId: string,
+  outingId: string,
+  transaction: Transaction,
+) {
+  return transaction
+    .select({ id: ideas.id, content: ideas.content })
+    .from(ideas)
+    .where(
+      and(
+        eq(ideas.userId, userId),
+        eq(ideas.usedOutingId, outingId),
+        isNull(ideas.closedAt),
+      ),
+    )
+}
+
+export async function closeIdeas(
+  userId: string,
+  ids: string[],
+  closedAt: Date,
+  transaction: Transaction,
+) {
+  await transaction
+    .update(ideas)
+    .set({ closedAt })
+    .where(and(eq(ideas.userId, userId), inArray(ideas.id, ids)))
 }

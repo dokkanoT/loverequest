@@ -4,6 +4,7 @@ import { requireOwner } from '@/server/middleware/require-owner'
 import { auth } from '@/server/routes/auth'
 import { health } from '@/server/routes/health'
 import { ideas } from '@/server/routes/ideas'
+import { outingIdeas } from '@/server/routes/outing-ideas'
 import { outingMemos } from '@/server/routes/outing-memos'
 import { outingRecord } from '@/server/routes/outing-record'
 import { outingStatus } from '@/server/routes/outing-status'
@@ -24,6 +25,7 @@ export const app = new Hono()
   .route('/outings', outingStatus)
   .route('/outings', outingRecord)
   .route('/outings', outingMemos)
+  .route('/outings', outingIdeas)
 
 app.notFound((c) =>
   c.json(
