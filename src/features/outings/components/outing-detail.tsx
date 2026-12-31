@@ -1,11 +1,12 @@
 'use client'
 
 import { PencilIcon } from '@primer/octicons-react'
-import { Heading, LinkButton, Stack, StateLabel } from '@primer/react'
+import { Heading, LinkButton, Stack } from '@primer/react'
 import Link from 'next/link'
 import { BackLink } from '@/features/outings/components/back-link'
 import { OutingLoader } from '@/features/outings/components/outing-loader'
 import { OutingSchedule } from '@/features/outings/components/outing-schedule'
+import { OutingStateLabel } from '@/features/outings/components/outing-state-label'
 import { OutingStatusActions } from '@/features/outings/components/outing-status-actions'
 import { SectionBox } from '@/features/outings/components/section-box'
 import { StopTimeline } from '@/features/outings/components/stop-timeline'
@@ -16,15 +17,7 @@ import {
 import formControlStyles from '@/shared/form-control.module.css'
 import styles from './outing-detail.module.css'
 
-const statusLabels = {
-  draft: { status: 'draft', text: 'Draft' },
-  merged: { status: 'pullMerged', text: 'Merged' },
-  closed: { status: 'pullClosed', text: 'Closed' },
-} as const
-
 function OutingContent({ outing }: { outing: OutingWithStops }) {
-  const { status, text } = statusLabels[outing.status]
-
   return (
     <>
       <div className={styles.heading}>
@@ -41,7 +34,7 @@ function OutingContent({ outing }: { outing: OutingWithStops }) {
         </LinkButton>
       </div>
       <div role="status">
-        <StateLabel status={status}>{text}</StateLabel>
+        <OutingStateLabel outingStatus={outing.status} />
       </div>
       <div className={styles.sections}>
         <SectionBox title="Description">
