@@ -1,0 +1,20 @@
+.toggles {
+  display: flex;
+}
+
+/* スマホでは、2つの一覧の間を空けず、1つのリストに見せる。 */
+.lists {
+  overflow: hidden;
+  border: var(--borderWidth-thin) solid var(--borderColor-default);
+  border-radius: var(--borderRadius-medium);
+}
+
+@media (min-width: 1012px) {
+  .lists {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: var(--base-size-24);
+    border: none;
+  }
+}

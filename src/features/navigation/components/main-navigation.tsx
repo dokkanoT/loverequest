@@ -1,6 +1,11 @@
 'use client'
 
-import { BookIcon, GitPullRequestIcon, HomeIcon } from '@primer/octicons-react'
+import {
+  BookIcon,
+  GitPullRequestIcon,
+  HomeIcon,
+  IssueOpenedIcon,
+} from '@primer/octicons-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import styles from './main-navigation.module.css'
@@ -8,6 +13,7 @@ import styles from './main-navigation.module.css'
 const destinations = [
   { href: '/', label: 'Overview', Icon: HomeIcon },
   { href: '/pulls', label: 'Pull requests', Icon: GitPullRequestIcon },
+  { href: '/issues', label: 'Issues', Icon: IssueOpenedIcon },
   { href: '/readme', label: 'README', Icon: BookIcon },
 ]
 

@@ -1,11 +1,12 @@
 'use client'
 
 import { GitMergeIcon, GitPullRequestIcon } from '@primer/octicons-react'
-import { Button, Spinner, Stack, Text } from '@primer/react'
+import { Spinner, Stack, Text } from '@primer/react'
 import { useState } from 'react'
-import { LoadErrorBanner } from '@/features/outings/components/load-error-banner'
 import { OutingTable } from '@/features/outings/components/outing-table'
 import { useOutings } from '@/features/outings/hooks/use-outings'
+import { LoadErrorBanner } from '@/shared/load-error-banner'
+import { ToggleButton } from '@/shared/toggle-button'
 import styles from './outing-list.module.css'
 
 export function OutingList() {
@@ -15,7 +16,10 @@ export function OutingList() {
   // 読み直しに失敗しても、前に読み込めたものは出したままにする。
   if (!outings) {
     return isError ? (
-      <LoadErrorBanner onRetry={() => refetch()} />
+      <LoadErrorBanner
+        title="デートを読み込めませんでした"
+        onRetry={() => refetch()}
+      />
     ) : (
       <Spinner srText="読み込み中" />
     )
@@ -35,24 +39,20 @@ export function OutingList() {
         }
         header={
           <>
-            <Button
-              variant="invisible"
+            <ToggleButton
               leadingVisual={GitPullRequestIcon}
-              aria-pressed={status === 'draft'}
-              className={styles.toggleButton}
+              isSelected={status === 'draft'}
               onClick={() => setStatus('draft')}
             >
-              {openOutings.length} Open
-            </Button>
-            <Button
-              variant="invisible"
+              {`${openOutings.length} Open`}
+            </ToggleButton>
+            <ToggleButton
               leadingVisual={GitMergeIcon}
-              aria-pressed={status === 'merged'}
-              className={styles.toggleButton}
+              isSelected={status === 'merged'}
               onClick={() => setStatus('merged')}
             >
-              {mergedOutings.length} Merged
-            </Button>
+              {`${mergedOutings.length} Merged`}
+            </ToggleButton>
           </>
         }
       />
